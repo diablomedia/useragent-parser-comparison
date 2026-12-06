@@ -3,4 +3,8 @@
 /data/test-runs/*
 !/data/test-runs/.gitkeep
 .php_cs.cache
+.php-cs-fixer.cache
+.psalm-cache/
 /node_modules
+.DS_Store
+/data/browscap-release/

@@ -6,10 +6,9 @@ namespace UserAgentParserComparison\Command\Helper;
 
 use Exception;
 use FilesystemIterator;
+use InvalidArgumentException;
 use function Safe\file_get_contents;
 use function Safe\json_decode;
-use function Safe\ksort;
-use function Safe\sort;
 use SplFileInfo;
 use Symfony\Component\Console\Helper\Helper;
 use Symfony\Component\Console\Helper\Table;
@@ -34,6 +33,7 @@ class Parsers extends Helper
         $rows    = [];
         $names   = [];
         $parsers = [];
+        $current = [];
 
         /** @var SplFileInfo $parserDir */
         foreach (new FilesystemIterator($this->parsersDir) as $parserDir) {
@@ -64,7 +64,7 @@ class Parsers extends Helper
                         $args[] = '--benchmark';
                     }
 
-                    $result = shell_exec($parserDir->getPathname() . '/parse.sh ' . implode(' ', $args));
+                    $result = shell_exec(escapeshellarg($parserDir->getPathname() . '/parse.sh') . ' ' . implode(' ', $args));
 
                     if ($result !== null) {
                         $result = trim($result);
@@ -89,6 +89,34 @@ class Parsers extends Helper
             ];
 
             $names[$metadata['name'] ?? $parserDir->getFilename()] = $parserDir->getFilename();
+            if ($metadata['maintained'] ?? false) {
+                $current[$parserDir->getFilename()] = $parsers[$parserDir->getFilename()];
+            }
+        }
+
+        $requested = $input->getOption('parsers');
+        if (is_string($requested) && trim($requested) !== '') {
+            $selectedParsers = [];
+            foreach (explode(',', $requested) as $requestedName) {
+                $requestedName = trim($requestedName);
+                if (!isset($parsers[$requestedName])) {
+                    throw new InvalidArgumentException('Unknown parser: ' . $requestedName);
+                }
+                $selectedParsers[$requestedName] = $parsers[$requestedName];
+            }
+            ksort($selectedParsers);
+
+            return $selectedParsers;
+        }
+
+        if (!$input->isInteractive()) {
+            if (!$multiple) {
+                throw new InvalidArgumentException('Specify --parsers when selecting one parser noninteractively');
+            }
+
+            ksort($current);
+
+            return $current;
         }
 
         $table = new Table($output);
@@ -100,12 +128,13 @@ class Parsers extends Helper
         sort($questions);
 
         if ($multiple === true) {
+            $questions[] = 'Current Parsers';
             $questions[] = 'All Parsers';
         }
 
         if ($multiple === true) {
-            $questionText = 'Choose which parsers to use, separate multiple with commas (press enter to use all)';
-            $default      = count($questions) - 1;
+            $questionText = 'Choose which parsers to use, separate multiple with commas (press enter for current parsers)';
+            $default      = count($questions) - 2;
         } else {
             $questionText = 'Select the parser to use';
             $default      = null;
@@ -128,6 +157,11 @@ class Parsers extends Helper
         $selectedParsers = [];
 
         foreach ($answers as $name) {
+            if ($name === 'Current Parsers') {
+                $selectedParsers = $current;
+
+                break;
+            }
             if ($name === 'All Parsers') {
                 $selectedParsers = $parsers;
 

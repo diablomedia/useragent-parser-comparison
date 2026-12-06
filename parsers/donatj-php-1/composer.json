@@ -1,0 +1,15 @@
+{
+    "name": "diablomedia/comparison-donatj-php-1",
+    "description": "Isolated DonatJ PHP parser comparison adapter",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "donatj/phpuseragentparser": "^1.12"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

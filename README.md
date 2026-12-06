@@ -1,7 +1,5 @@
 # User Agent Parser Comparison
 
-[![Build Status](https://travis-ci.com/diablomedia/useragent-parser-comparison.svg?branch=master)](https://travis-ci.com/diablomedia/useragent-parser-comparison) [![Type Coverage](https://shepherd.dev/github/diablomedia/useragent-parser-comparison/coverage.svg)](https://shepherd.dev/github/diablomedia/useragent-parser-comparison)
-
 This application was put together to assist us in making a decision on which UserAgent parsing library to use, and then modified some to be a bit more user friendly to encourage use among the different parsing library maintainers.  It's still a bit work in progress, but in its current state it's very useful at benchmarking the different parsing libraries (across different languages) and comparing the results of the parsers against "known" useragents (right now these come from the parser libraries' unit tests, but a known list could be built and tested against).
 
 This is loosely based on a benchmark utility that has been around for a while (but not currently maintained): https://github.com/kenjis/user-agent-parser-benchmarks
@@ -10,7 +8,7 @@ Right now this application is entirely a CLI application. Most of the data gener
 
 The CLI is written in PHP (using the Symfony Console component), but the parsers (and tests) can be written in any language. Currently, most of the parsers are written in PHP, but the structure of the application (and how it calls the parsers) was intentionally built to support parsers from any language (PRs welcome!).
 
-## Latest "Accuracy" Results (2018-06-08)
+## Historical "Accuracy" Results (2018-06-08)
 
 Parser        | Version          | Browser Results    | Platform Results   | Device Results      | Accuracy Score
 -----|-----|-----|-----|-----|-----
@@ -42,7 +40,7 @@ zsxsoft-php-1             | 1.4            | 61496/87529 70.26% | 46515/57961 80
 
 [View Full Results](https://github.com/diablomedia/useragent-parser-comparison/wiki/fullresults)
 
-## Latest Benchmark Results
+## Historical Benchmark Results
 
 Performed with the following command:
 
@@ -121,7 +119,32 @@ Prepare the parsers and test suites:
 
 `./bin/prepare`
 
-This will initialize each of the parsers and test suites. This may require your system to have certain commands accessible on the path, like `composer` or `npm`.  This process will need to be improved to be more portable.
+This prepares the current local parser set and the dependency-free curated
+suite. Historical adapters can still be prepared with their individual
+`prepare.sh` scripts.
+
+The root Composer project also installs the development checks. Run
+`composer phpstan`, `composer psalm`, or `composer php-cs-fixer-check` to inspect
+PHP code. Run `yarn install --frozen-lockfile` before `composer prettier-check`
+for JavaScript formatting.
+
+Each PHP parser has its own `composer.json`, lockfile, and `vendor` directory.
+The root Composer project installs only the comparison CLI. Current adapters
+include `donatj-php-1`, `matomo-device-detector-6`, and `ua-parser-php-3`.
+The upstream Browscap PHP 7.x adapters are `browscap-php-7-full`,
+`browscap-php-7-standard`, and `browscap-php-7-lite`. Each loads the matching
+noncompact INI asset from the same `diablomedia/browscap` data release. The
+`browscap-php-diablomedia` adapter uses that release's compact standard asset.
+Set `BROWSCAP_DATA_TAG` to compare another published data release, or set
+`BROWSCAP_FULL_INI`, `BROWSCAP_STANDARD_INI`, `BROWSCAP_LITE_INI`, and
+`BROWSCAP_COMPACT_INI` to use matching local files.
+Use `--parsers` with comma-separated directory names to select adapters:
+
+```sh
+php bin/console compare files/travis-test.txt \
+  --parsers=donatj-php-1,matomo-device-detector-6,ua-parser-php-3 \
+  --run=php-parsers-check --summary-only --no-interaction
+```
 
 ### Run a comparison:
 

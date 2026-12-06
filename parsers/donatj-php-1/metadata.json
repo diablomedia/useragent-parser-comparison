@@ -1,0 +1,8 @@
+{
+    "name": "DonatJ PhpUserAgent 1.x",
+    "language": "PHP",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "donatj"
+}

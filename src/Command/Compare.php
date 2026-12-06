@@ -19,6 +19,9 @@ class Compare extends Command
         $this->setName('compare')
             ->setDescription('Runs tests, normalizes the results then analyzes the results')
             ->addOption('run', 'r', InputOption::VALUE_OPTIONAL, 'The name of the test run, if omitted will be generated from date')
+            ->addOption('parsers', null, InputOption::VALUE_REQUIRED, 'Comma-separated parser directory names')
+            ->addOption('suites', null, InputOption::VALUE_REQUIRED, 'Comma-separated test suite directory names')
+            ->addOption('summary-only', null, InputOption::VALUE_NONE, 'Write a compact JSON summary without building interactive detail')
             ->addArgument('file', InputArgument::OPTIONAL, 'Path to a file to use as the source of useragents rather than test suites')
             ->setHelp('This command is a "meta" command that will execute the Test, Normalize and Analyze commands in order');
     }
@@ -51,8 +54,12 @@ class Compare extends Command
                 'run'         => $name,
                 '--no-output' => true,
             ];
+            if ($input->getOption('parsers') !== null) {
+                $arguments['--parsers'] = $input->getOption('parsers');
+            }
 
             $parseInput = new ArrayInput($arguments);
+            $parseInput->setInteractive($input->isInteractive());
             $returnCode = $command->run($parseInput, $output);
 
             if ($returnCode > 0) {
@@ -66,8 +73,15 @@ class Compare extends Command
                 'command' => 'test',
                 'run'     => $name,
             ];
+            if ($input->getOption('parsers') !== null) {
+                $arguments['--parsers'] = $input->getOption('parsers');
+            }
+            if ($input->getOption('suites') !== null) {
+                $arguments['--suites'] = $input->getOption('suites');
+            }
 
             $testInput  = new ArrayInput($arguments);
+            $testInput->setInteractive($input->isInteractive());
             $returnCode = $command->run($testInput, $output);
 
             if ($returnCode > 0) {
@@ -84,6 +98,7 @@ class Compare extends Command
         ];
 
         $normalizeInput = new ArrayInput($arguments);
+        $normalizeInput->setInteractive($input->isInteractive());
         $returnCode     = $command->run($normalizeInput, $output);
 
         if ($returnCode > 0) {
@@ -97,8 +112,12 @@ class Compare extends Command
             'command' => 'analyze',
             'run'     => $name,
         ];
+        if ($input->getOption('summary-only') || !$input->isInteractive()) {
+            $arguments['--summary-only'] = true;
+        }
 
         $analyzeInput = new ArrayInput($arguments);
+        $analyzeInput->setInteractive($input->isInteractive());
         $returnCode   = $command->run($analyzeInput, $output);
 
         if ($returnCode > 0) {

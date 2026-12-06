@@ -1,0 +1,8 @@
+{
+    "name": "Matomo DeviceDetector 6.x",
+    "language": "PHP",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "matomo"
+}

@@ -1,30 +1,18 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-parent_path=$( cd "$(dirname "${BASH_SOURCE}")" ; pwd -P )
-cd "$parent_path"
+comparison_dir="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$comparison_dir"
 
-cd ../parsers
+composer install --no-interaction
+"$comparison_dir/parsers/browscap-php-diablomedia/prepare.sh"
+"$comparison_dir/parsers/browscap-php-7-full/prepare.sh"
+"$comparison_dir/parsers/browscap-php-7-standard/prepare.sh"
+"$comparison_dir/parsers/browscap-php-7-lite/prepare.sh"
+"$comparison_dir/parsers/donatj-php-1/prepare.sh"
+"$comparison_dir/parsers/matomo-device-detector-6/prepare.sh"
+"$comparison_dir/parsers/ua-parser-php-3/prepare.sh"
+"$comparison_dir/tests/curated/prepare.sh"
 
-for f in *; do
-    if [ -d ${f} ]; then
-        echo -e "\033[0;35mRunning prepare script for the \033[4;31m$f\033[0;35m parser\033[0m"
-        cd $f
-        ./prepare.sh
-        cd ..
-    fi
-done
-
-echo "Done preparing the parsers"
-
-cd ../tests
-
-for f in *; do
-    if [ -d ${f} ]; then
-        echo -e "\033[0;35mRunning prepare script for the \033[4;31m$f\033[0;35m test suite\033[0m"
-        cd $f
-        ./prepare.sh
-        cd ..
-    fi
-done
-
-echo "Done preparing the test suites"
+echo "Current parser set and curated test suite are ready."
+echo "Historical adapters can be prepared individually with their own prepare.sh scripts."

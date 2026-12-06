@@ -1,84 +1,39 @@
 <?php
 
-declare(strict_types = 1);
-ini_set('memory_limit', '-1');
-ini_set('max_execution_time', '-1');
+declare(strict_types=1);
 
-$benchmarkPos = array_search('--benchmark', $argv);
-$benchmark    = false;
+$bootStartedAt = microtime(true);
+use Composer\InstalledVersions;
+use UAParser\Parser;
+use UserAgentParserComparison\Support\ParserRunner;
 
-if ($benchmarkPos !== false) {
-    $benchmark = true;
-    unset($argv[$benchmarkPos]);
-    $argv = array_values($argv);
-}
+$comparisonDir = dirname(__DIR__, 3);
+require dirname(__DIR__) . '/vendor/autoload.php';
+require $comparisonDir . '/src/Support/ParserRunner.php';
 
-$agentListFile = $argv[1];
+ParserRunner::run($argv, static function (): callable {
+    $parser = Parser::create();
 
-$results   = [];
-$parseTime = 0;
+    return static function (string $agent) use ($parser): array {
+        $result = $parser->parse($agent);
+        $browserVersion = $result->ua->toVersion();
+        $osVersion = $result->os->toVersion();
 
-$start = microtime(true);
-require __DIR__ . '/../vendor/autoload.php';
-$parser = UAParser\Parser::create();
-$parser->parse('Test String');
-$initTime = microtime(true) - $start;
-
-$file = new SplFileObject($agentListFile);
-$file->setFlags(SplFileObject::DROP_NEW_LINE);
-
-while (!$file->eof()) {
-    $agentString = $file->fgets();
-
-    if (empty($agentString)) {
-        continue;
-    }
-
-    $start = microtime(true);
-    $r     = $parser->parse($agentString);
-    $end   = microtime(true) - $start;
-
-    $parseTime += $end;
-
-    if ($benchmark) {
-        continue;
-    }
-
-    $results[] = [
-        'useragent' => $agentString,
-        'parsed'    => [
+        return [
             'browser' => [
-                'name'    => $r->ua->family,
-                'version' => $r->ua->toVersion() === '0' ? null : $r->ua->toVersion(),
+                'name' => $result->ua->family,
+                'version' => $browserVersion === '0' ? null : $browserVersion,
             ],
             'platform' => [
-                'name'    => $r->os->family,
-                'version' => $r->os->toVersion() === '0' ? null : $r->os->toVersion(),
+                'name' => $result->os->family,
+                'version' => $osVersion === '0' ? null : $osVersion,
             ],
             'device' => [
-                'name'     => $r->device->model,
-                'brand'    => $r->device->brand,
-                'type'     => null,
+                'name' => $result->device->model,
+                'brand' => $result->device->brand,
+                'type' => null,
                 'ismobile' => null,
             ],
-        ],
-        'time' => $end,
-    ];
-}
-
-$file = null;
-
-$memory = memory_get_peak_usage();
-
-// Get version from composer
-$package = new \PackageInfo\Package('ua-parser/uap-php');
-
-$regexVersion = file_get_contents(__DIR__ . '/../version.txt');
-
-echo (new \JsonClass\Json())->encode([
-    'results'     => $results,
-    'parse_time'  => $parseTime,
-    'init_time'   => $initTime,
-    'memory_used' => $memory,
-    'version'     => $package->getVersion() . '-' . $regexVersion,
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ];
+    };
+}, InstalledVersions::getPrettyVersion('ua-parser/uap-php') ?? 'unknown', $bootStartedAt);

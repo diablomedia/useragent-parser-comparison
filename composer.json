@@ -1,11 +1,16 @@
 {
+    "name": "diablomedia/useragent-parser-comparison",
+    "description": "Compare user agent parsers against shared test suites",
+    "license": "MIT",
+    "type": "project",
     "require": {
+        "php": "^8.2",
+        "ext-ctype": "*",
         "ext-json": "*",
-        "ext-simplexml": "*",
         "ext-mbstring": "*",
-        "php": "^7.1",
-        "symfony/console": "^4.2",
-        "thecodingmachine/safe": "^0.1.14"
+        "ext-simplexml": "*",
+        "symfony/console": "^7.4",
+        "thecodingmachine/safe": "^3.4"
     },
     "autoload": {
         "psr-4": {
@@ -13,18 +18,23 @@
         }
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "2.16.4",
-        "vimeo/psalm": "3.6.4",
-        "phpstan/phpstan": "0.11.19",
-        "thecodingmachine/phpstan-safe-rule": "^0.1.3",
-        "maglnet/composer-require-checker": "^2.0"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "maglnet/composer-require-checker": "^4.0",
+        "phpstan/phpstan": "^2.2",
+        "thecodingmachine/phpstan-safe-rule": "^1.4",
+        "vimeo/psalm": "^6.12"
     },
     "scripts": {
         "phpstan": "phpstan analyse -c phpstan.neon --memory-limit=768M --no-progress",
-        "psalm": "psalm --show-info=false",
-        "php-cs-fixer-check": "php-cs-fixer fix --dry-run -vv",
-        "php-cs-fixer-fix": "php-cs-fixer fix -vv",
-        "prettier-check": "yarn run prettier -l \"**/*.js\"",
+        "psalm": "psalm --show-info=false --no-progress",
+        "php-cs-fixer-check": "php-cs-fixer fix --dry-run --diff --sequential",
+        "php-cs-fixer-fix": "php-cs-fixer fix --sequential",
+        "prettier-check": "yarn run prettier --list-different \"**/*.js\"",
         "prettier-fix": "yarn run prettier --write \"**/*.js\""
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.27"
+        }
     }
 }

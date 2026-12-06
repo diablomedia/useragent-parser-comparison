@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+comparison_dir="$(cd "$(dirname "$0")/.." && pwd)"
+tag="${BROWSCAP_DATA_TAG:-data-6001008.1}"
+requested_asset="${1:-compact_php_browscap.ini}"
+if [[ ! "$tag" =~ ^data-[0-9]+\.[0-9]+$ ]]; then
+    echo "Invalid BROWSCAP_DATA_TAG: $tag" >&2
+    exit 1
+fi
+
+case "$requested_asset" in
+    compact_php_browscap.ini) custom_ini="${BROWSCAP_COMPACT_INI:-}" ;;
+    full_php_browscap.ini) custom_ini="${BROWSCAP_FULL_INI:-}" ;;
+    php_browscap.ini) custom_ini="${BROWSCAP_STANDARD_INI:-${BROWSCAP_LEGACY_INI:-}}" ;;
+    lite_php_browscap.ini) custom_ini="${BROWSCAP_LITE_INI:-}" ;;
+    *) echo "Unsupported browscap asset: $requested_asset" >&2; exit 1 ;;
+esac
+
+if [[ -n "$custom_ini" ]]; then
+    [[ -f "$custom_ini" ]] || { echo "INI file not found: $custom_ini" >&2; exit 1; }
+    echo "Using $custom_ini"
+    exit 0
+fi
+
+data_dir="$comparison_dir/data/browscap-release/$tag"
+base_url="https://github.com/diablomedia/browscap/releases/download/$tag"
+mkdir -p "$data_dir"
+
+for asset in SHA256SUMS "$requested_asset"; do
+    if [[ ! -s "$data_dir/$asset" ]]; then
+        temporary="$data_dir/$asset.tmp.$$"
+        trap 'rm -f "$temporary"' EXIT
+        curl --fail --location --retry 3 --silent --show-error \
+            "$base_url/$asset" --output "$temporary"
+        mv "$temporary" "$data_dir/$asset"
+        trap - EXIT
+    fi
+done
+
+expected="$(awk -v name="$requested_asset" '$2 == name { print $1 }' "$data_dir/SHA256SUMS")"
+actual="$(php -r 'echo hash_file("sha256", $argv[1]);' "$data_dir/$requested_asset")"
+if [[ -z "$expected" || "$expected" != "$actual" ]]; then
+    echo "Checksum mismatch for $data_dir/$requested_asset" >&2
+    exit 1
+fi
+
+echo "Prepared $requested_asset from $tag"

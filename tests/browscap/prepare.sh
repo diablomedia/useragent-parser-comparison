@@ -1,15 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-parent_path=$( cd "$(dirname "${BASH_SOURCE}")" ; pwd -P )
-cd "$parent_path"
-
-echo "browscap/browscap requires php 7.* to install with composer, if this fails you can try cloning instead"
-
-composer_command="composer"
-
-command -v "$composer_command" >/dev/null 2>&1 || {
-    composer_command="composer.phar"
-}
-
-$composer_command install
-
+comparison_dir="$(cd "$(dirname "$0")/../.." && pwd)"
+builder="${BROWSCAP_BUILDER_CHECKOUT:-$comparison_dir/../../browscap/browscap}"
+[[ -d "$builder/tests/issues" ]] || { echo "Browscap fixtures not found: $builder/tests/issues" >&2; exit 1; }
+echo "Using browscap fixtures from $builder"

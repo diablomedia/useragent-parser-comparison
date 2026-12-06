@@ -1,0 +1,15 @@
+{
+    "name": "diablomedia/comparison-browscap-php-7-full",
+    "description": "Isolated Browscap PHP 7 full-file comparison adapter",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "browscap/browscap-php": "^7.7.1"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

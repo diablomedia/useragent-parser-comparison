@@ -2,6 +2,7 @@
     "name": "UA Parser PHP 3.x",
     "language": "PHP",
     "local": true,
+    "maintained": true,
     "api": false,
-    "data_source": "uaparser"
+    "data_source": "ua-parser"
 }
