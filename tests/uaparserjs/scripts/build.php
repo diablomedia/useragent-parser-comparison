@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 ini_set('memory_limit', '-1');
 ini_set('max_execution_time', '-1');
 
@@ -26,7 +26,7 @@ $base = [
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.json');
 $finder->ignoreDotFiles(true);
@@ -36,7 +36,7 @@ $finder->ignoreUnreadableDirs();
 $finder->in(__DIR__ . '/../node_modules/ua-parser-js/test');
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'json') {
         continue;
     }
@@ -45,11 +45,11 @@ foreach ($finder as $fixture) {
 
     $content = file_get_contents($filepath);
 
-    if ($content === '' || $content === PHP_EOL) {
+    if ($content === '' || $content === \PHP_EOL) {
         continue;
     }
 
-    $provider     = (new \JsonClass\Json())->decode($content, true);
+    $provider     = (new JsonClass\Json())->decode($content, true);
     $providerName = $fixture->getFilename();
 
     foreach ($provider as $data) {
@@ -76,9 +76,9 @@ foreach ($finder as $fixture) {
                 $uas[$ua]['platform']['version'] = $data['expect']['version'] === 'undefined' ? null : $data['expect']['version'];
 
                 break;
-            // Skipping cpu-test.json because we don't look at CPU data, which is all that file tests against
-            // Skipping engine-test.json because we don't look at Engine data
-            // Skipping mediaplayer-test.json because it seems that this file isn't used in this project's actual tests (see test.js)
+                // Skipping cpu-test.json because we don't look at CPU data, which is all that file tests against
+                // Skipping engine-test.json because we don't look at Engine data
+                // Skipping mediaplayer-test.json because it seems that this file isn't used in this project's actual tests (see test.js)
         }
     }
 }
@@ -87,7 +87,7 @@ foreach ($finder as $fixture) {
 $package = json_decode(file_get_contents(__DIR__ . '/../node_modules/ua-parser-js/package.json'));
 $version = $package->version;
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $uas,
     'version' => $version,
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

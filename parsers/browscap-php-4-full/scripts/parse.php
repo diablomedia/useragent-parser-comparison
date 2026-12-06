@@ -21,10 +21,10 @@ $parseTime = 0;
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
 $cacheDir  = __DIR__ . '/../data';
-$fileCache = new \Doctrine\Common\Cache\FilesystemCache($cacheDir);
-$cache     = new \Roave\DoctrineSimpleCache\SimpleCacheAdapter($fileCache);
-$logger    = new \Psr\Log\NullLogger('null');
-$bc        = new \BrowscapPHP\Browscap($cache, $logger);
+$fileCache = new Doctrine\Common\Cache\FilesystemCache($cacheDir);
+$cache     = new Roave\DoctrineSimpleCache\SimpleCacheAdapter($fileCache);
+$logger    = new Psr\Log\NullLogger('null');
+$bc        = new BrowscapPHP\Browscap($cache, $logger);
 $bc->getBrowser('Test String');
 $initTime = microtime(true) - $start;
 
@@ -75,14 +75,14 @@ $file = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('browscap/browscap-php');
+$package = new PackageInfo\Package('browscap/browscap-php');
 
-$bcCache = new \BrowscapPHP\Cache\BrowscapCache($cache, $logger);
+$bcCache = new BrowscapPHP\Cache\BrowscapCache($cache, $logger);
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion() . '-' . $bcCache->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

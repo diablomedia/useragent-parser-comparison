@@ -4,19 +4,18 @@ declare(strict_types = 1);
 
 namespace UserAgentParserComparison\Command\Helper;
 
-use Exception;
-use FilesystemIterator;
-use InvalidArgumentException;
 use function Safe\file_get_contents;
 use function Safe\json_decode;
-use SplFileInfo;
+use function Safe\shell_exec;
+
 use Symfony\Component\Console\Helper\Helper;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 
-class Parsers extends Helper
+final class Parsers extends Helper
 {
     /**
      * @var string
@@ -28,6 +27,7 @@ class Parsers extends Helper
         return 'parsers';
     }
 
+    /** @return array<string, array{path: string, metadata: array<string, mixed>, parse: callable(string, bool=): ?array<string, mixed>}> */
     public function getParsers(InputInterface $input, OutputInterface $output, bool $multiple = true): array
     {
         $rows    = [];
@@ -35,8 +35,12 @@ class Parsers extends Helper
         $parsers = [];
         $current = [];
 
-        /** @var SplFileInfo $parserDir */
-        foreach (new FilesystemIterator($this->parsersDir) as $parserDir) {
+        /** @var \SplFileInfo $parserDir */
+        foreach (new \FilesystemIterator($this->parsersDir) as $parserDir) {
+            if (!$parserDir->isDir() || !is_file($parserDir->getPathname() . '/parse.sh')) {
+                continue;
+            }
+
             $metadata = [];
 
             if (file_exists($parserDir->getPathname() . '/metadata.json')) {
@@ -45,10 +49,10 @@ class Parsers extends Helper
 
                     try {
                         $metadata = json_decode($contents, true);
-                    } catch (Exception $e) {
+                    } catch (\Exception $e) {
                         $output->writeln('<error>An error occured while parsing metadata for parser ' . $parserDir->getPathname() . '</error>');
                     }
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     $output->writeln('<error>Could not read metadata file for parser in ' . $parserDir->getPathname() . '</error>');
                 }
             }
@@ -71,8 +75,8 @@ class Parsers extends Helper
 
                         try {
                             $result = json_decode($result, true);
-                        } catch (Exception $e) {
-                            $output->writeln('<error>' . $result . $e . '</error>');
+                        } catch (\Exception $e) {
+                            $output->writeln('<error>' . $result . $e->getMessage() . '</error>');
 
                             return null;
                         }
@@ -83,13 +87,13 @@ class Parsers extends Helper
             ];
 
             $rows[] = [
-                $metadata['name'] ?? $parserDir->getFilename(),
-                $metadata['language'] ?? '',
+                $metadata['name']        ?? $parserDir->getFilename(),
+                $metadata['language']    ?? '',
                 $metadata['data_source'] ?? '',
             ];
 
             $names[$metadata['name'] ?? $parserDir->getFilename()] = $parserDir->getFilename();
-            if ($metadata['maintained'] ?? false) {
+            if (($metadata['maintained'] ?? false) === true) {
                 $current[$parserDir->getFilename()] = $parsers[$parserDir->getFilename()];
             }
         }
@@ -100,7 +104,7 @@ class Parsers extends Helper
             foreach (explode(',', $requested) as $requestedName) {
                 $requestedName = trim($requestedName);
                 if (!isset($parsers[$requestedName])) {
-                    throw new InvalidArgumentException('Unknown parser: ' . $requestedName);
+                    throw new \InvalidArgumentException('Unknown parser: ' . $requestedName);
                 }
                 $selectedParsers[$requestedName] = $parsers[$requestedName];
             }
@@ -111,7 +115,7 @@ class Parsers extends Helper
 
         if (!$input->isInteractive()) {
             if (!$multiple) {
-                throw new InvalidArgumentException('Specify --parsers when selecting one parser noninteractively');
+                throw new \InvalidArgumentException('Specify --parsers when selecting one parser noninteractively');
             }
 
             ksort($current);
@@ -150,7 +154,14 @@ class Parsers extends Helper
             $question->setMultiselect(true);
         }
 
-        $helper  = $this->helperSet->get('question');
+        $helperSet = $this->getHelperSet();
+        if ($helperSet === null) {
+            throw new \LogicException('Helper set is unavailable');
+        }
+        $helper = $helperSet->get('question');
+        if (!$helper instanceof QuestionHelper) {
+            throw new \LogicException('Question helper is unavailable');
+        }
         $answers = $helper->ask($input, $output, $question);
 
         $answers         = (array) $answers;

@@ -69,12 +69,12 @@ $file   = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('donatj/phpuseragentparser');
+$package = new PackageInfo\Package('donatj/phpuseragentparser');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

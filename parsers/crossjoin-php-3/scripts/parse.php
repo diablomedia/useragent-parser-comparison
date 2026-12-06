@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-if (PHP_MAJOR_VERSION < 7) {
+if (\PHP_MAJOR_VERSION < 7) {
     exit(1);
 }
 
@@ -24,9 +24,9 @@ $parseTime = 0;
 
 $start = microtime(true);
 require_once __DIR__ . '/../vendor/autoload.php';
-$browscap = new \Crossjoin\Browscap\Browscap();
+$browscap = new Crossjoin\Browscap\Browscap();
 
-$parser = new \Crossjoin\Browscap\Parser\Sqlite\Parser(__DIR__ . '/../data');
+$parser = new Crossjoin\Browscap\Parser\Sqlite\Parser(__DIR__ . '/../data');
 $browscap->setParser($parser);
 $browscap->getBrowser('Test String');
 $initTime = microtime(true) - $start;
@@ -77,12 +77,12 @@ $file   = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('crossjoin/browscap');
+$package = new PackageInfo\Package('crossjoin/browscap');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion() . '-' . $browscap->getParser()->getReader()->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

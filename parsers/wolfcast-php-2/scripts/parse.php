@@ -20,7 +20,7 @@ $parseTime = 0;
 
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
-$parser   = new \Wolfcast\BrowserDetection('Test String');
+$parser   = new Wolfcast\BrowserDetection('Test String');
 $initTime = microtime(true) - $start;
 
 $file = new SplFileObject($agentListFile);
@@ -34,7 +34,7 @@ while (!$file->eof()) {
     }
 
     $start  = microtime(true);
-    $result = new \Wolfcast\BrowserDetection($agentString);
+    $result = new Wolfcast\BrowserDetection($agentString);
     $end    = microtime(true) - $start;
 
     $parseTime += $end;
@@ -70,7 +70,7 @@ $file = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('wolfcast/browser-detection');
+$package = new PackageInfo\Package('wolfcast/browser-detection');
 
 echo json_encode([
     'results'     => $results,
@@ -78,4 +78,4 @@ echo json_encode([
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

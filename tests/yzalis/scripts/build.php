@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 // Would like to have name/brand for mobile devices, but their test suite doesn't break that out very well
 // for the expected values.  Using the device parser class to extract possible device brand names that we
@@ -29,7 +29,7 @@ $base = [
 
 require __DIR__ . '/../vendor/autoload.php';
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.yml');
 $finder->ignoreDotFiles(true);
@@ -39,7 +39,7 @@ $finder->ignoreUnreadableDirs();
 $finder->in(__DIR__ . '/../vendor/yzalis/ua-parser/tests/UAParser/Tests/Fixtures');
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'yml') {
         continue;
     }
@@ -76,16 +76,16 @@ foreach ($finder as $fixture) {
                 $tests[$ua]['platform']['version'] = null;
 
                 break;
-            // Skipping rendering_engines.yml because we don't look at Engine data
-            // Skipping other files because we dont test this
+                // Skipping rendering_engines.yml because we don't look at Engine data
+                // Skipping other files because we dont test this
         }
     }
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('yzalis/ua-parser');
+$package = new PackageInfo\Package('yzalis/ua-parser');
 
 echo json_encode([
     'tests'   => $tests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

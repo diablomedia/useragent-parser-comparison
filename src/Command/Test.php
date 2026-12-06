@@ -4,26 +4,26 @@ declare(strict_types = 1);
 
 namespace UserAgentParserComparison\Command;
 
-use Exception;
-use FilesystemIterator;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\json_decode;
 use function Safe\json_encode;
 use function Safe\mkdir;
-use SplFileInfo;
+use function Safe\shell_exec;
+
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputArgument;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 
-class Test extends Command
+final class Test extends Command
 {
     /**
-     * @var array
+     * @var array<string, array{path: string, metadata: array<string, mixed>}>
      */
     private $tests = [];
 
@@ -37,10 +37,15 @@ class Test extends Command
      */
     private $runDir = __DIR__ . '/../../data/test-runs';
 
-    /**
-     * @var array
-     */
-    private $results = [];
+    private function getQuestionHelper(): QuestionHelper
+    {
+        $helper = $this->getHelper('question');
+        if (!$helper instanceof QuestionHelper) {
+            throw new \LogicException('Question helper is unavailable');
+        }
+
+        return $helper;
+    }
 
     protected function configure(): void
     {
@@ -61,10 +66,8 @@ class Test extends Command
         $questions = array_keys($this->tests);
         sort($questions);
 
-        $i = 1;
         foreach ($questions as $name) {
             $rows[] = [$name];
-            ++$i;
         }
 
         $questions[] = 'Current Suites';
@@ -86,8 +89,8 @@ class Test extends Command
             $table->setHeaders(['Test Suite']);
             $table->setRows($rows);
             $table->render();
-            $questionHelper = $this->getHelper('question');
-            $question = new ChoiceQuestion(
+            $questionHelper = $this->getQuestionHelper();
+            $question       = new ChoiceQuestion(
                 'Choose which test suites to run, separate multiple with commas (press enter for current suites)',
                 $questions,
                 count($questions) - 2
@@ -119,16 +122,19 @@ class Test extends Command
             $output->writeln('Choose which parsers you would like to run this test suite against');
         }
         $parserHelper = $this->getHelper('parsers');
-        $parsers      = $parserHelper->getParsers($input, $output);
+        if (!$parserHelper instanceof Helper\Parsers) {
+            throw new \LogicException('Parser helper is unavailable');
+        }
+        $parsers = $parserHelper->getParsers($input, $output);
 
         // Prepare our test directory to store the data from this run
         /** @var string|null $thisRunDirName */
         $thisRunDirName = $input->getArgument('run');
 
-        if (empty($thisRunDirName)) {
+        if ($thisRunDirName === null || $thisRunDirName === '') {
             $thisRunDirName = date('YmdHis');
         }
-        $thisRunDir   = $this->runDir . '/' . $thisRunDirName;
+        $thisRunDir = $this->runDir . '/' . $thisRunDirName;
         if (file_exists($thisRunDir)) {
             $output->writeln('<error>Run already exists: ' . $thisRunDirName . '</error>');
 
@@ -143,15 +149,14 @@ class Test extends Command
         mkdir($resultsDir);
         mkdir($expectedDir);
 
-        $usedTests = [];
+        $usedTests     = [];
         $failedParsers = 0;
-        $failedSuites = 0;
+        $failedSuites  = 0;
 
         foreach ($selectedTests as $testName => $testData) {
             $message = sprintf('Generating data for the <fg=yellow>%s</> test suite... ', $testName);
 
             $output->write($message . '<info> building test suite</info>');
-            $this->results[$testName] = [];
 
             $testOutput = trim((string) shell_exec($testData['path'] . '/build.sh'));
 
@@ -161,7 +166,7 @@ class Test extends Command
 
             try {
                 $testOutput = json_decode($testOutput, true);
-            } catch (Exception $e) {
+            } catch (\Exception $e) {
                 ++$failedSuites;
                 $output->writeln("\r" . $message . '<error>There was an error with the output from the ' . $testName . ' test suite.</error>');
 
@@ -183,17 +188,13 @@ class Test extends Command
             // write our test's file that we'll pass to the parsers
             $filename = $testFilesDir . '/' . $testName . '.txt';
 
-            if (is_array($testOutput['tests'])) {
-                $agents = array_keys($testOutput['tests']);
-            } else {
-                $agents = [];
-            }
+            $agents = array_keys($testOutput['tests']);
 
             array_walk($agents, static function (string &$item): void {
-                $item = addcslashes($item, PHP_EOL);
+                $item = addcslashes($item, \PHP_EOL);
             });
 
-            file_put_contents($filename, implode(PHP_EOL, $agents));
+            file_put_contents($filename, implode(\PHP_EOL, $agents));
             $output->writeln("\r" . $message . '<info>  done! [' . count($agents) . ' tests found]</info>       ');
 
             foreach ($parsers as $parserName => $parser) {
@@ -202,7 +203,7 @@ class Test extends Command
 
                 $result = $parser['parse']($filename);
 
-                if (empty($result)) {
+                if ($result === null || $result === []) {
                     ++$failedParsers;
                     $output->writeln(
                         "\r" . $testMessage . ' <error>The parser did not return any data, there may have been an error</error>'
@@ -222,9 +223,9 @@ class Test extends Command
                 try {
                     $encoded = json_encode(
                         $result,
-                        JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                        \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE
                     );
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     ++$failedParsers;
                     $output->writeln("\r" . $testMessage . ' <error>encoding the result failed!</error>');
                     continue;
@@ -243,9 +244,9 @@ class Test extends Command
         try {
             $encoded = json_encode(
                 ['tests' => $usedTests, 'parsers' => $parsers, 'date' => time()],
-                JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE
             );
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $output->writeln('<error>Encoding result metadata failed for the ' . $thisRunDirName . ' directory</error>');
 
             return 1;
@@ -264,13 +265,13 @@ class Test extends Command
 
     private function collectTests(OutputInterface $output): void
     {
-        /** @var SplFileInfo $testDir */
-        foreach (new FilesystemIterator($this->testsDir) as $testDir) {
+        /** @var \SplFileInfo $testDir */
+        foreach (new \FilesystemIterator($this->testsDir) as $testDir) {
             $metadata = [];
             if (file_exists($testDir->getPathname() . '/metadata.json')) {
                 try {
                     $contents = file_get_contents($testDir->getPathname() . '/metadata.json');
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     $output->writeln('<error>An error occured while reading the metadata file</error>');
 
                     continue;
@@ -278,7 +279,7 @@ class Test extends Command
 
                 try {
                     $metadata = json_decode($contents, true);
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     $output->writeln('<error>An error occured while parsing results for the ' . $testDir->getPathname() . ' test suite</error>');
                 }
             }

@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -70,9 +70,9 @@ foreach ($provider as $data) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('zsxsoft/php-useragent');
+$package = new PackageInfo\Package('zsxsoft/php-useragent');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

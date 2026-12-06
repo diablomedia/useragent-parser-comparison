@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -32,7 +32,7 @@ function isMobile($data)
 
 $uas = [];
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.yaml');
 $finder->ignoreDotFiles(true);
@@ -42,7 +42,7 @@ $finder->ignoreUnreadableDirs();
 $finder->in(__DIR__ . '/../vendor/whichbrowser/parser/tests/data');
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'yaml') {
         continue;
     }
@@ -106,9 +106,9 @@ foreach ($uas as $ua => $data) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('whichbrowser/parser');
+$package = new PackageInfo\Package('whichbrowser/parser');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

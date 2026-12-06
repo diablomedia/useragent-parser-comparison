@@ -24,7 +24,7 @@ use UaResult\Result\Result;
 final class ResultFactory
 {
     /**
-     * @var \BrowserDetector\Loader\CompanyLoaderInterface
+     * @var CompanyLoaderInterface
      */
     private $companyLoader;
 
@@ -51,13 +51,13 @@ final class ResultFactory
             new Company('Unknown', null, null),
             new Company('Unknown', null, null),
             new Unknown(),
-            new Display(null, new \UaDisplaySize\Unknown(), null)
+            new Display(null, new UaDisplaySize\Unknown(), null)
         );
         if (array_key_exists('device', $data)) {
             $deviceFactory = new DeviceFactory(
                 $this->companyLoader,
-                new \UaDeviceType\TypeLoader(),
-                new DisplayFactory(new \UaDisplaySize\TypeLoader())
+                new UaDeviceType\TypeLoader(),
+                new DisplayFactory(new UaDisplaySize\TypeLoader())
             );
             $device = $deviceFactory->fromArray($logger, (array) $data['device'], $headers['user-agent'] ?? '');
         }
@@ -66,7 +66,7 @@ final class ResultFactory
             null,
             new Company('Unknown', null, null),
             new Version('0'),
-            new \UaBrowserType\Unknown(),
+            new UaBrowserType\Unknown(),
             0,
             null
         );

@@ -124,9 +124,12 @@ suite. Historical adapters can still be prepared with their individual
 `prepare.sh` scripts.
 
 The root Composer project also installs the development checks. Run
-`composer phpstan`, `composer psalm`, or `composer php-cs-fixer-check` to inspect
-PHP code. Run `yarn install --frozen-lockfile` before `composer prettier-check`
-for JavaScript formatting.
+`composer phpstan`, `composer psalm`, and `composer php-cs-fixer-check` after
+`composer install`. PHPStan and Psalm analyze the comparison CLI; PHP CS Fixer
+also checks the isolated parser and test scripts. No parser installation is
+needed for these checks. GitHub Actions enforces all three checks on PHP 8.2
+and 8.4. For JavaScript formatting, run
+`yarn install --frozen-lockfile` and then `composer prettier-check`.
 
 Each PHP parser has its own `composer.json`, lockfile, and `vendor` directory.
 The root Composer project installs only the comparison CLI. Current adapters

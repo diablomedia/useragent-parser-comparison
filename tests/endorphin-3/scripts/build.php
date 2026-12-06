@@ -5,7 +5,7 @@ $uas = [];
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.xml');
 $finder->ignoreDotFiles(true);
@@ -32,7 +32,7 @@ $defaultExpected = [
 ];
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'xml') {
         continue;
     }
@@ -73,7 +73,7 @@ foreach ($finder as $fixture) {
                 if ($item->Property->__toString() === 'OS->getName()') {
                     $name = $item->Value->__toString() . $name;
                 } elseif ($item->Property->__toString() === 'OS->getVersion()') {
-                    $name = $name . $item->Value->__toString();
+                    $name .= $item->Value->__toString();
                 }
             }
             $expected = [
@@ -99,7 +99,7 @@ foreach ($finder as $fixture) {
                 } elseif ($item->Property->__toString() === 'Device->getModelName()') {
                     $expected['device']['brand'] = $item->Value->__toString();
                 } elseif ($item->Property->__toString() === 'OS->getVersion()') {
-                    $osName = $osName . $item->Value->__toString();
+                    $osName .= $item->Value->__toString();
                 }
             }
 
@@ -125,9 +125,9 @@ foreach ($finder as $fixture) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('endorphin-studio/browser-detector');
+$package = new PackageInfo\Package('endorphin-studio/browser-detector');
 
 echo json_encode([
     'tests'   => $uas,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

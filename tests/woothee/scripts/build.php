@@ -1,13 +1,13 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $tests = [];
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.yaml');
 $finder->ignoreDotFiles(true);
@@ -17,7 +17,7 @@ $finder->ignoreUnreadableDirs();
 $finder->in(__DIR__ . '/../vendor/woothee/woothee-testset/testsets');
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'yaml') {
         continue;
     }
@@ -29,11 +29,11 @@ foreach ($finder as $fixture) {
         if (!empty($ua)) {
             $expected = [
                 'browser' => [
-                    'name'    => $data['name'] ?? null,
+                    'name'    => $data['name']    ?? null,
                     'version' => $data['version'] ?? null,
                 ],
                 'platform' => [
-                    'name'    => $data['os'] ?? null,
+                    'name'    => $data['os']         ?? null,
                     'version' => $data['os_version'] ?? null,
                 ],
                 'device' => [
@@ -50,9 +50,9 @@ foreach ($finder as $fixture) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('woothee/woothee-testset');
+$package = new PackageInfo\Package('woothee/woothee-testset');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

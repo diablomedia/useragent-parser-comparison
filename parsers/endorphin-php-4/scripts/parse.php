@@ -76,7 +76,7 @@ $file   = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('endorphin-studio/browser-detector');
+$package = new PackageInfo\Package('endorphin-studio/browser-detector');
 
 echo json_encode([
     'results'     => $results,
@@ -84,4 +84,4 @@ echo json_encode([
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

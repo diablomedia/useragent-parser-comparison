@@ -1,10 +1,10 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
-$tests = [];
+$tests     = [];
 $directory = new RecursiveDirectoryIterator(__DIR__ . '/../files');
-$files = new RecursiveIteratorIterator($directory);
+$files     = new RecursiveIteratorIterator($directory);
 
 foreach ($files as $file) {
     if (!$file->isFile() || $file->getExtension() !== 'php') {
@@ -18,5 +18,5 @@ foreach ($files as $file) {
 
 echo json_encode(
     ['tests' => $tests],
-    JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+    \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE
 );

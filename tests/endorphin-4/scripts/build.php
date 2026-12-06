@@ -8,7 +8,7 @@ $uas = [];
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.yaml');
 $finder->ignoreDotFiles(true);
@@ -35,7 +35,7 @@ $defaultExpected = [
 ];
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'yaml') {
         continue;
     }
@@ -96,7 +96,7 @@ foreach ($finder as $fixture) {
 
         if (isset($uas[$agent])) {
             $uas[$agent] = array_merge($uas[$agent], $expected);
-        //continue;
+        // continue;
         } else {
             $uas[$agent] = array_merge($defaultExpected, $expected);
         }
@@ -104,9 +104,9 @@ foreach ($finder as $fixture) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('endorphin-studio/browser-detector');
+$package = new PackageInfo\Package('endorphin-studio/browser-detector');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $uas,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
