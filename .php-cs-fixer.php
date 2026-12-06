@@ -71,7 +71,7 @@ return (new PhpCsFixer\Config())
         'heredoc_to_nowdoc'                      => true,
         'linebreak_after_opening_tag'            => true,
         'list_syntax'                            => ['syntax' => 'short'],
-        'mb_str_functions'                       => true,
+        'mb_str_functions'                       => false,
         'method_chaining_indentation'            => true,
         'native_function_invocation'             => false,
         'multiline_whitespace_before_semicolons' => true,

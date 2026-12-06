@@ -13,7 +13,7 @@ $brands = [];
 $file   = new SplFileObject(__DIR__ . '/../vendor/zsxsoft/php-useragent/lib/useragent_detect_device.php');
 $file->setFlags(SplFileObject::DROP_NEW_LINE);
 while (!$file->eof()) {
-    $line = mb_trim($file->fgets());
+    $line = trim($file->fgets());
     preg_match('/^\$brand = ("|\')(.*)("|\');$/', $line, $matches);
 
     if (count($matches) > 0) {
@@ -41,7 +41,7 @@ foreach ($provider as $data) {
 
         foreach ($brands as $brand) {
             if (mb_strpos($data[1][8], $brand) !== false) {
-                $model = mb_trim(str_replace($brand, '', $data[1][8]));
+                $model = trim(str_replace($brand, '', $data[1][8]));
 
                 break;
             }

@@ -67,7 +67,7 @@ final class Parsers extends Helper
                     $result = shell_exec(escapeshellarg($parserDir->getPathname() . '/parse.sh') . ' ' . implode(' ', $args));
 
                     if ($result !== null) {
-                        $result = mb_trim($result);
+                        $result = trim($result);
 
                         try {
                             $result = json_decode($result, true);
@@ -95,10 +95,10 @@ final class Parsers extends Helper
         }
 
         $requested = $input->getOption('parsers');
-        if (is_string($requested) && mb_trim($requested) !== '') {
+        if (is_string($requested) && trim($requested) !== '') {
             $selectedParsers = [];
             foreach (explode(',', $requested) as $requestedName) {
-                $requestedName = mb_trim($requestedName);
+                $requestedName = trim($requestedName);
                 if (!isset($parsers[$requestedName])) {
                     throw new \InvalidArgumentException('Unknown parser: ' . $requestedName);
                 }

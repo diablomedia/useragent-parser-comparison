@@ -10,8 +10,6 @@ use function Safe\fopen;
 use function Safe\fputcsv;
 use function Safe\json_encode;
 use function Safe\mkdir;
-use function Safe\rewind;
-use function Safe\stream_get_contents;
 
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\QuestionHelper;
@@ -238,30 +236,11 @@ final class Parse extends Command
         return $failedParsers === 0 ? 0 : 1;
     }
 
-    /**
-     * @throws \Exception if cannot open file stream
-     */
     /** @param array<int, mixed> $input */
-    private function putcsv(array $input, string $csvFile): string
+    private function putcsv(array $input, string $csvFile): void
     {
-        $delimiter = ',';
-        $enclosure = '"';
-
-        if ($csvFile !== '') {
-            $fp = fopen($csvFile, 'a+');
-        } else {
-            $fp = fopen('php://temp', 'r+');
-        }
-
-        fputcsv($fp, $input, $delimiter, $enclosure);
-        rewind($fp);
-        $data = mb_rtrim(stream_get_contents($fp), "\n");
+        $fp = fopen($csvFile, 'a');
+        fputcsv($fp, $input, ',', '"');
         fclose($fp);
-
-        if ($csvFile !== '') {
-            return '';
-        }
-
-        return $data;
     }
 }

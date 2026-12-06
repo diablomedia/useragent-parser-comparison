@@ -26,7 +26,7 @@ final class ParserRunner
 
         $file = new \SplFileObject($filename);
         while (!$file->eof()) {
-            $agent = mb_rtrim($file->fgets(), "\r\n");
+            $agent = rtrim($file->fgets(), "\r\n");
             if ($agent === '') {
                 continue;
             }

@@ -74,7 +74,7 @@ final class Test extends Command
         $questions[] = 'All Suites';
 
         $requestedSuites = $input->getOption('suites');
-        if (is_string($requestedSuites) && mb_trim($requestedSuites) !== '') {
+        if (is_string($requestedSuites) && trim($requestedSuites) !== '') {
             $answers = array_map('trim', explode(',', $requestedSuites));
             foreach ($answers as $suite) {
                 if (!isset($this->tests[$suite])) {
@@ -158,7 +158,7 @@ final class Test extends Command
 
             $output->write($message . '<info> building test suite</info>');
 
-            $testOutput = mb_trim((string) shell_exec($testData['path'] . '/build.sh'));
+            $testOutput = trim((string) shell_exec($testData['path'] . '/build.sh'));
 
             $output->write("\r" . $message . '<info> writing test suite</info>    ');
 

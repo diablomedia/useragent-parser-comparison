@@ -13,7 +13,7 @@ foreach ($provider->strings as $string) {
     foreach ($string as $field) {
         $ua = explode("\n", (string) $field->field[6]);
         $ua = array_map('trim', $ua);
-        $ua = mb_trim(implode(' ', $ua));
+        $ua = trim(implode(' ', $ua));
 
         $browser        = (string) $field->field[0];
         $browserVersion = (string) $field->field[1];

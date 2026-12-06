@@ -59,7 +59,7 @@ foreach ($finder as $file) {
             continue;
         }
 
-        $agent = mb_trim($test['headers']['user-agent']);
+        $agent = trim($test['headers']['user-agent']);
 
         if (array_key_exists($agent, $allTests)) {
             continue;
