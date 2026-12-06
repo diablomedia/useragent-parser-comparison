@@ -1,0 +1,15 @@
+{
+    "name": "diablomedia/comparison-matomo-device-detector-6",
+    "description": "Isolated Matomo Device Detector comparison adapter",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "matomo/device-detector": "^6.5"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}

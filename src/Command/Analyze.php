@@ -7,16 +7,16 @@ namespace UserAgentParserComparison\Command;
 use Exception;
 use function Safe\array_flip;
 use function Safe\file_get_contents;
+use function Safe\file_put_contents;
 use function Safe\json_decode;
-use function Safe\ksort;
-use function Safe\sort;
-use function Safe\uasort;
+use function Safe\json_encode;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Helper\TableCell;
 use Symfony\Component\Console\Helper\TableSeparator;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
@@ -63,11 +63,14 @@ class Analyze extends Command
      */
     private $failures = [];
 
+    private bool $summaryOnly = false;
+
     protected function configure(): void
     {
         $this->setName('analyze')
             ->setDescription('Analyzes the data from test runs')
             ->addArgument('run', InputArgument::OPTIONAL, 'The name of the test run directory that you want to analyze')
+            ->addOption('summary-only', null, InputOption::VALUE_NONE, 'Skip detailed per-user-agent comparisons and write a compact summary')
             ->setHelp('');
     }
 
@@ -75,6 +78,10 @@ class Analyze extends Command
     {
         $this->input  = $input;
         $this->output = $output;
+        $this->summaryOnly = (bool) $input->getOption('summary-only') || !$input->isInteractive();
+        $this->comparison = [];
+        $this->agents = [];
+        $this->failures = [];
 
         /** @var string|null $run */
         $run = $input->getArgument('run');
@@ -133,9 +140,13 @@ class Analyze extends Command
         $this->summaryTable->setHeaders(['Parser', 'Version', 'Browser Results', 'Platform Results', 'Device Results', 'Time Taken', 'Accuracy Score']);
         $rows   = [];
         $totals = [];
+        $availableTotal = 0;
+        $report = ['schema_version' => 1, 'run' => $run, 'suites' => [], 'totals' => []];
+        $errors = [];
 
         foreach ($tests as $testName => $testData) {
             $this->comparison[$testName] = [];
+            $expectedOccurrences = [];
 
             $expectedFilename = $this->runDir . '/' . $run . '/expected/normalized/' . $testName . '.json';
 
@@ -144,6 +155,7 @@ class Analyze extends Command
                     $contents = file_get_contents($expectedFilename);
                 } catch (Exception $e) {
                     $this->output->writeln('<error>Could not read file (' . $expectedFilename . ')</error>');
+                    $errors[] = 'Could not read expected results for ' . $testName;
                     continue;
                 }
 
@@ -152,6 +164,7 @@ class Analyze extends Command
                     $headerMessage   = '<fg=yellow>Parser comparison for ' . $testName . ' test suite' . (isset($testData['metadata']['version']) ? ' (' . $testData['metadata']['version'] . ')' : '') . '</>';
                 } catch (Exception $e) {
                     $this->output->writeln('<error>An error occured while parsing file (' . $expectedFilename . '), skipping</error>');
+                    $errors[] = 'Invalid expected results for ' . $testName;
                     continue;
                 }
             } else {
@@ -162,6 +175,7 @@ class Analyze extends Command
                     $contents = file_get_contents($fileName);
                 } catch (Exception $e) {
                     $this->output->writeln('<error>Could not read file (' . $fileName . ')</error>');
+                    $errors[] = 'Could not read baseline results for ' . $testName;
                     continue;
                 }
 
@@ -170,22 +184,44 @@ class Analyze extends Command
                     $headerMessage = '<fg=yellow>Parser comparison for ' . $testName . ' file, using ' . array_keys($this->options['parsers'])[0] . ' results as expected</>';
                 } catch (Exception $e) {
                     $this->output->writeln('<error>An error occured while parsing metadata for run ' . $run . '</error>');
+                    $errors[] = 'Invalid baseline results for ' . $testName;
                     continue;
                 }
 
                 foreach ($testResult['results'] as $data) {
                     $expectedResults['tests'][$data['useragent']] = $data['parsed'];
+                    $expectedOccurrences[$data['useragent']] = ($expectedOccurrences[$data['useragent']] ?? 0) + 1;
                 }
             }
 
             if (!isset($expectedResults['tests']) || !is_array($expectedResults['tests']) || empty($expectedResults['tests'])) {
+                $errors[] = 'No expected agents for ' . $testName;
                 continue;
+            }
+
+            // A test suite has one row per expected agent; a file comparison may
+            // contain repeated rows, which should contribute to coverage equally.
+            if ($expectedOccurrences === []) {
+                foreach ($expectedResults['tests'] as $agent => $result) {
+                    $expectedOccurrences[$agent] = 1;
+                }
             }
 
             $rows[] = [new TableCell($headerMessage, ['colspan' => 7])];
             $rows[] = new TableSeparator();
 
+            $expectedPropertyCount = 0;
             foreach ($expectedResults['tests'] as $agent => $result) {
+                foreach (['browser', 'platform', 'device'] as $section) {
+                    foreach (($result[$section] ?? []) as $value) {
+                        if ($value !== null) {
+                            $expectedPropertyCount += $expectedOccurrences[$agent];
+                        }
+                    }
+                }
+                if ($this->summaryOnly) {
+                    continue;
+                }
                 if (!isset($this->agents[$agent])) {
                     $this->agents[$agent] = count($this->agents);
                 }
@@ -228,10 +264,19 @@ class Analyze extends Command
 
             $parserScores   = [];
             $possibleScores = [];
+            $report['suites'][$testName] = [
+                'expected_agents' => count($expectedResults['tests']),
+                'expected_occurrences' => array_sum($expectedOccurrences),
+                'expected_properties' => $expectedPropertyCount,
+                'source' => $testData['metadata']['data_source'] ?? ($this->options['file'] ?? null),
+                'parsers' => [],
+            ];
+            $availableTotal += $expectedPropertyCount;
 
             foreach ($this->options['parsers'] as $parserName => $parserData) {
                 if (!file_exists($this->runDir . '/' . $run . '/results/' . $parserName . '/normalized/' . $testName . '.json')) {
                     $this->output->writeln('<error>No output found for the ' . $parserName . ' parser, skipping</error>');
+                    $errors[] = 'Missing results for ' . $parserName . '/' . $testName;
 
                     continue;
                 }
@@ -241,6 +286,7 @@ class Analyze extends Command
                     $contents = file_get_contents($fileName);
                 } catch (Exception $e) {
                     $this->output->writeln('<error>Could not read file (' . $fileName . '), skipping</error>');
+                    $errors[] = 'Could not read results for ' . $parserName . '/' . $testName;
 
                     continue;
                 }
@@ -249,6 +295,7 @@ class Analyze extends Command
                     $testResult = json_decode($contents, true);
                 } catch (Exception $e) {
                     $this->output->writeln('<error>An error occured while parsing file (' . $fileName . '), skipping</error>');
+                    $errors[] = 'Invalid results for ' . $parserName . '/' . $testName;
 
                     continue;
                 }
@@ -261,9 +308,16 @@ class Analyze extends Command
 
                 $parserScores[$parserName][$testName]   = 0;
                 $possibleScores[$parserName][$testName] = 0;
+                $scoredOccurrences = [];
 
                 foreach ($testResult['results'] as $data) {
-                    $expected = $expectedResults['tests'][$data['useragent']];
+                    $agent = $data['useragent'];
+                    if (!isset($expectedResults['tests'][$agent])
+                        || ($scoredOccurrences[$agent] ?? 0) >= ($expectedOccurrences[$agent] ?? 0)) {
+                        continue;
+                    }
+                    $scoredOccurrences[$agent] = ($scoredOccurrences[$agent] ?? 0) + 1;
+                    $expected = $expectedResults['tests'][$agent];
                     $failures = [];
 
                     foreach (['browser', 'platform', 'device'] as $compareKey) {
@@ -272,41 +326,41 @@ class Analyze extends Command
                             $subs = ['name', 'brand', 'type'];
                         }
 
-                        foreach ($subs as $compareSubKey) {
-                            if (isset($expected[$compareKey][$compareSubKey]) && $expected[$compareKey][$compareSubKey] !== null) {
-                                $expectedValue = $expected[$compareKey][$compareSubKey];
-                            } else {
-                                $expectedValue = '[n/a]';
-                            }
+                        if (!$this->summaryOnly) {
+                            foreach ($subs as $compareSubKey) {
+                                if (isset($expected[$compareKey][$compareSubKey]) && $expected[$compareKey][$compareSubKey] !== null) {
+                                    $expectedValue = $expected[$compareKey][$compareSubKey];
+                                } else {
+                                    $expectedValue = '[n/a]';
+                                }
 
-                            if (isset($data['parsed'][$compareKey][$compareSubKey]) && $data['parsed'][$compareKey][$compareSubKey] !== null) {
-                                $actualValue = $data['parsed'][$compareKey][$compareSubKey];
-                            } else {
-                                $actualValue = '[n/a]';
-                            }
+                                if (isset($data['parsed'][$compareKey][$compareSubKey]) && $data['parsed'][$compareKey][$compareSubKey] !== null) {
+                                    $actualValue = $data['parsed'][$compareKey][$compareSubKey];
+                                } else {
+                                    $actualValue = '[n/a]';
+                                }
 
-                            if (!isset($this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName])) {
-                                $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName] = [];
-                            }
+                                if (!isset($this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName])) {
+                                    $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName] = [];
+                                }
 
-                            if (!isset($this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue])) {
-                                $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue] = [
-                                    'count'  => 0,
-                                    'agents' => [],
-                                ];
-                            }
+                                if (!isset($this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue])) {
+                                    $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue] = [
+                                        'count'  => 0,
+                                        'agents' => [],
+                                    ];
+                                }
 
-                            ++$this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue]['count'];
-                            $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue]['agents'][] = $this->agents[$data['useragent']];
+                                ++$this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue]['count'];
+                                $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue][$parserName][$actualValue]['agents'][] = $this->agents[$data['useragent']];
 
-                            if ($expectedValue !== $actualValue) {
-                                if ($expectedValue !== '[n/a]' && $actualValue !== '[n/a]') {
+                                if ($expectedValue !== $actualValue && $expectedValue !== '[n/a]' && $actualValue !== '[n/a]') {
                                     $this->comparison[$testName][$compareKey][$compareSubKey][$expectedValue]['expected']['hasFailures'] = true;
                                 }
                             }
                         }
 
-                        if ($data['parsed'][$compareKey] !== $expected[$compareKey]) {
+                        if (!$this->summaryOnly && $data['parsed'][$compareKey] !== $expected[$compareKey]) {
                             $diff = $this->makeDiff($expected[$compareKey], $data['parsed'][$compareKey]);
                             if (!empty($diff)) {
                                 $failures[$compareKey] = $diff;
@@ -323,10 +377,23 @@ class Analyze extends Command
                         $possibleScores[$parserName][$testName] += $possibleScore;
                     }
 
-                    if (!empty($failures)) {
+                    if (!$this->summaryOnly && !empty($failures)) {
                         $this->failures[$testName][$parserName][$data['useragent']] = $failures;
                     }
                 }
+
+                $report['suites'][$testName]['parsers'][$parserName] = [
+                    'version' => $parserData['metadata']['version'] ?? null,
+                    'parsed_agents' => count($testResult['results']),
+                    'seconds' => round($testResult['parse_time'] + $testResult['init_time'], 6),
+                    'browser' => $this->scoreSummary($passFail['browser']),
+                    'platform' => $this->scoreSummary($passFail['platform']),
+                    'device' => $this->scoreSummary($passFail['device']),
+                    'overall' => $this->scoreSummary([
+                        'pass' => $parserScores[$parserName][$testName],
+                        'fail' => $possibleScores[$parserName][$testName] - $parserScores[$parserName][$testName],
+                    ], $expectedPropertyCount),
+                ];
 
                 if (array_sum($passFail['browser']) === 0) {
                     $browserContent = '<fg=white;bg=blue>-</>';
@@ -437,14 +504,59 @@ class Analyze extends Command
             $rows[] = new TableSeparator();
         }
 
-        array_pop($rows);
+        if ($rows !== []) {
+            array_pop($rows);
+        }
+
+        foreach ($totals as $parser => $total) {
+            $report['totals'][$parser] = [
+                'browser' => $this->scoreSummary($total['browser']),
+                'platform' => $this->scoreSummary($total['platform']),
+                'device' => $this->scoreSummary($total['device']),
+                'overall' => $this->scoreSummary([
+                    'pass' => $total['score']['earned'],
+                    'fail' => $total['score']['possible'] - $total['score']['earned'],
+                ], $availableTotal),
+                'seconds' => round($total['time'], 6),
+            ];
+        }
+
+        if ($report['suites'] === []) {
+            $errors[] = 'No suites could be analyzed';
+        }
+        if ($errors !== []) {
+            $report['errors'] = $errors;
+        }
+
+        $summaryFile = realpath($this->runDir . '/' . $run) . '/summary.json';
+        file_put_contents($summaryFile, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        $output->writeln('<comment>Summary written to ' . $summaryFile . '</comment>');
 
         $this->summaryTable->setRows($rows);
         $this->showSummary();
 
-        $this->showMenu();
+        if (!$this->summaryOnly) {
+            $this->showMenu();
+        }
 
-        return 0;
+        return $errors === [] ? 0 : 1;
+    }
+
+    private function scoreSummary(array $counts, ?int $available = null): array
+    {
+        $scored = $counts['pass'] + $counts['fail'];
+
+        $summary = [
+            'correct' => $counts['pass'],
+            'scored' => $scored,
+            'accuracy_percent' => $scored > 0 ? round($counts['pass'] / $scored * 100, 2) : null,
+        ];
+        if ($available !== null) {
+            $summary['available'] = $available;
+            $summary['coverage_percent'] = $available > 0 ? round($scored / $available * 100, 2) : null;
+        }
+
+        return $summary;
     }
 
     private function showSummary(): void

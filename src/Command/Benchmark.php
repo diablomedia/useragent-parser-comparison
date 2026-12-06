@@ -20,6 +20,7 @@ class Benchmark extends Command
             ->setDescription('Benchmarks selected parsers against a passed in file')
             ->addArgument('file', InputArgument::REQUIRED, 'Path to the file to parse')
             ->addOption('iterations', 'i', InputOption::VALUE_REQUIRED, 'Number of parser runs to perform per parser', 1)
+            ->addOption('parsers', null, InputOption::VALUE_REQUIRED, 'Comma-separated parser directory names')
             ->setHelp('Runs the selected parsers against a list of useragents (provided in the passed in "file" argument). By default performs just one iteration per parser but this can be configured with the "--iterations" option.  Reports the time taken and memory use of each parser.');
     }
 
@@ -54,6 +55,12 @@ class Benchmark extends Command
                 $start  = microtime(true);
                 $result = $parser['parse']($file, true);
                 $end    = microtime(true) - $start;
+
+                if (!is_array($result) || !isset($result['init_time'], $result['parse_time'], $result['memory_used'])) {
+                    $output->writeln('<error>Parser failed: ' . $parserName . '</error>');
+
+                    return 1;
+                }
 
                 $initTime  += $result['init_time'];
                 $parseTime += $result['parse_time'];

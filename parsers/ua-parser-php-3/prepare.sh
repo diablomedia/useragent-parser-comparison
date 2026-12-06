@@ -1,16 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-parent_path=$( cd "$(dirname "${BASH_SOURCE}")" ; pwd -P )
-cd "$parent_path"
-
-composer_command="composer"
-
-command -v "$composer_command" >/dev/null 2>&1 || {
-    composer_command="composer.phar"
-}
-
-$composer_command install
-
-./vendor/bin/uaparser ua-parser:update
-
-php ./scripts/getversion.php
+adapter_dir="$(cd "$(dirname "$0")" && pwd)"
+composer install --working-dir="$adapter_dir" --no-interaction --prefer-dist --no-progress

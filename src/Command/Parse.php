@@ -40,6 +40,7 @@ class Parse extends Command
             ->addOption('normalize', null, InputOption::VALUE_NONE, 'Whether to normalize the output')
             ->addOption('csv', null, InputOption::VALUE_NONE, 'Outputs CSV without showing CLI table')
             ->addOption('no-output', null, InputOption::VALUE_NONE, 'Disables output after parsing, useful when chaining commands')
+            ->addOption('parsers', null, InputOption::VALUE_REQUIRED, 'Comma-separated parser directory names')
             ->addOption('csv-file', null, InputOption::VALUE_OPTIONAL, 'File name to output CSV data to, implies the options "csv" and "no-output"')
             ->setHelp('Parses the useragent strings (one per line) from the passed in file and outputs the parsed properties.');
     }
@@ -82,20 +83,27 @@ class Parse extends Command
             ['browser_name', 'browser_version', 'platform_name', 'platform_version', 'device_name', 'device_brand', 'device_type', 'is_mobile'],
         ]);
 
+        $parsers = $parserHelper->getParsers($input, $output);
+
         if ($name) {
+            if (file_exists($this->runDir . '/' . $name)) {
+                $output->writeln('<error>Run already exists: ' . $name . '</error>');
+
+                return 1;
+            }
             mkdir($this->runDir . '/' . $name);
             mkdir($this->runDir . '/' . $name . '/results');
         }
 
-        $parsers = $parserHelper->getParsers($input, $output);
-
         $output->writeln('<comment>Preparing to parse ' . $filename . '</comment>');
 
+        $failedParsers = 0;
         foreach ($parsers as $parserName => $parser) {
             $output->write('  <info> Testing against the <fg=green;options=bold,underscore>' . $parserName . '</> parser... </info>');
             $result = $parser['parse']($filename);
 
             if (empty($result)) {
+                ++$failedParsers;
                 $output->writeln(
                     '<error>The <fg=red;options=bold,underscore>' . $parserName . '</> parser did not return any data, there may have been an error</error>'
                 );
@@ -223,7 +231,7 @@ class Parse extends Command
             );
         }
 
-        return 0;
+        return $failedParsers === 0 ? 0 : 1;
     }
 
     /**

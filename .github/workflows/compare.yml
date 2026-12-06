@@ -1,0 +1,36 @@
+name: Parser comparison smoke test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, simplexml
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict --no-check-publish
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: parsers/browscap-php-diablomedia/prepare.sh
+      - run: parsers/browscap-php-7-full/prepare.sh
+      - run: parsers/browscap-php-7-standard/prepare.sh
+      - run: parsers/browscap-php-7-lite/prepare.sh
+      - run: parsers/donatj-php-1/prepare.sh
+      - run: parsers/matomo-device-detector-6/prepare.sh
+      - run: parsers/ua-parser-php-3/prepare.sh
+      - run: php bin/console compare files/travis-test.txt --parsers=browscap-php-diablomedia,browscap-php-7-full,browscap-php-7-standard,browscap-php-7-lite,matomo-device-detector-6 --run=ci-smoke --summary-only --no-interaction
+      - name: Check coverage with repeated user agents
+        run: |
+          php bin/console compare files/ua-list-100-sample01.txt --parsers=browscap-php-7-full --run=ci-duplicate-coverage --summary-only --no-interaction
+          php -r '$report = json_decode(file_get_contents("data/test-runs/ci-duplicate-coverage/summary.json"), true, 512, JSON_THROW_ON_ERROR); $suite = $report["suites"]["ua-list-100-sample01.txt"]; if ($suite["expected_agents"] !== 24 || $suite["expected_occurrences"] !== 100 || (float) $suite["parsers"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0 || (float) $report["totals"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0) { fwrite(STDERR, "Repeated-agent coverage regression\n"); exit(1); }'

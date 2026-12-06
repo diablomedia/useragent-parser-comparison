@@ -16,12 +16,11 @@ $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__ . '/bin')
     ->in(__DIR__ . '/mappings')
     ->in(__DIR__ . '/tests')
-    ->in(__DIR__ . '/tests/curated/files/*')
     ->in(__DIR__ . '/parsers')
     ->exclude('vendor')
     ->append([__FILE__]);
 
-return PhpCsFixer\Config::create()
+return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
     ->setRules([
         '@PSR2'                     => true,
@@ -34,8 +33,8 @@ return PhpCsFixer\Config::create()
         '@PHPUnit60Migration:risky' => true,
 
         // @PSR2 rules configured different from default
-        'class_definition'      => ['singleLine' => false, 'singleItemSingleLine' => true, 'multiLineExtendsEachSingleLine' => true],
-        'method_argument_space' => ['ensure_fully_multiline' => true, 'keep_multiple_spaces_after_comma' => false],
+        'class_definition'      => ['single_line' => false, 'single_item_single_line' => true, 'multi_line_extends_each_single_line' => true],
+        'method_argument_space' => ['on_multiline' => 'ensure_fully_multiline', 'keep_multiple_spaces_after_comma' => false],
         'no_break_comment'      => false,
         'visibility_required'   => ['elements' => ['property', 'method', 'const']],
 
@@ -65,21 +64,20 @@ return PhpCsFixer\Config::create()
         'escape_implicit_backslashes'               => ['double_quoted' => true, 'heredoc_syntax' => true, 'single_quoted' => false],
         'explicit_indirect_variable'                => true,
         'explicit_string_variable'                  => true,
-        'final_internal_class'                      => ['annotation-black-list' => ['@final', '@Entity', '@ORM'], 'annotation-white-list' => ['@internal']],
-        'general_phpdoc_annotation_remove'          => ['expectedExceptionMessageRegExp', 'expectedException', 'expectedExceptionMessage', 'author'],
-        'hash_to_slash_comment'                     => true,
+        'final_internal_class'                      => ['annotation_exclude' => ['@final', '@Entity', '@ORM'], 'annotation_include' => ['@internal']],
+        'general_phpdoc_annotation_remove'          => ['annotations' => ['expectedExceptionMessageRegExp', 'expectedException', 'expectedExceptionMessage', 'author']],
+        'single_line_comment_style'                 => ['comment_types' => ['hash']],
         'header_comment'                            => false,
         'heredoc_to_nowdoc'                         => true,
         'linebreak_after_opening_tag'               => true,
         'list_syntax'                               => ['syntax' => 'short'],
         'mb_str_functions'                          => true,
         'method_chaining_indentation'               => true,
-        'method_separation'                         => true,
         'native_function_invocation'                => false,
-        'no_multiline_whitespace_before_semicolons' => true,
+        'multiline_whitespace_before_semicolons'    => true,
         'no_null_property_initialization'           => true,
         'no_php4_constructor'                       => true,
-        'no_short_echo_tag'                         => true,
+        'echo_tag_syntax'                           => ['format' => 'long'],
         'no_superfluous_elseif'                     => true,
         'no_superfluous_phpdoc_tags'                => true,
         'no_unreachable_default_argument_value'     => true,
@@ -89,12 +87,11 @@ return PhpCsFixer\Config::create()
         'not_operator_with_successor_space'         => false,
         'ordered_class_elements'                    => false,
         'ordered_imports'                           => true,
-        'php_unit_test_annotation'                  => ['case' => 'camel', 'style' => 'prefix'],
+        'php_unit_test_annotation'                  => ['style' => 'prefix'],
         'php_unit_test_class_requires_covers'       => false,
         'phpdoc_add_missing_param_annotation'       => ['only_untyped' => true],
         'phpdoc_order'                              => true,
         'phpdoc_types_order'                        => ['null_adjustment' => 'always_last', 'sort_algorithm' => 'alpha'],
-        'psr0'                                      => true,
         'simplified_null_return'                    => false,
         'static_lambda'                             => true,
         'strict_comparison'                         => true,

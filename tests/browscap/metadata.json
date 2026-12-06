@@ -1,4 +1,5 @@
 {
     "name": "Browscap",
+    "maintained": false,
     "data_source": "browscap"
 }

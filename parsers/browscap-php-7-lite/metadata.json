@@ -1,0 +1,8 @@
+{
+    "name": "Browscap PHP 7.x Lite File",
+    "language": "PHP",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "browscap"
+}

@@ -1,11 +1,15 @@
 {
+    "name": "diablomedia/comparison-ua-parser-php-3",
+    "description": "Isolated UA Parser PHP comparison adapter",
+    "license": "MIT",
+    "type": "project",
     "require": {
-        "ua-parser/uap-php": "^3.4.6",
-        "thadafinser/package-info": "^1.0",
-        "mimmi20/json-class": "~2.0.1",
-        "symfony/yaml": "^4.2",
-        "symfony/filesystem": "^4.2",
-        "symfony/finder": "^4.2",
-        "symfony/console": "^4.2"
+        "php": "^8.2",
+        "ua-parser/uap-php": "^3.10"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
     }
 }
