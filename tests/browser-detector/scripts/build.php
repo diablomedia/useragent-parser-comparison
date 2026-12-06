@@ -1,22 +1,22 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 $allTests = [];
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-$logger     = new \Psr\Log\NullLogger();
-$jsonParser = new \JsonClass\Json();
+$logger     = new Psr\Log\NullLogger();
+$jsonParser = new JsonClass\Json();
 
-$companyLoaderFactory = new \BrowserDetector\Loader\CompanyLoaderFactory($jsonParser, new \BrowserDetector\Loader\Helper\Filter());
+$companyLoaderFactory = new BrowserDetector\Loader\CompanyLoaderFactory($jsonParser, new BrowserDetector\Loader\Helper\Filter());
 
-/** @var \BrowserDetector\Loader\CompanyLoader $companyLoader */
+/** @var BrowserDetector\Loader\CompanyLoader $companyLoader */
 $companyLoader = $companyLoaderFactory();
-$resultFactory = new \ResultFactory($companyLoader);
+$resultFactory = new ResultFactory($companyLoader);
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.json');
 $finder->ignoreDotFiles(true);
@@ -30,13 +30,13 @@ foreach ($finder as $file) {
 
     $content = $file->getContents();
 
-    if ($content === '' || $content === PHP_EOL) {
+    if ($content === '' || $content === \PHP_EOL) {
         continue;
     }
 
     try {
         $data = $jsonParser->decode($content, true);
-    } catch (\ExceptionalJSON\DecodeErrorException $e) {
+    } catch (ExceptionalJSON\DecodeErrorException $e) {
         continue;
     }
 
@@ -59,7 +59,7 @@ foreach ($finder as $file) {
             continue;
         }
 
-        $agent = trim($test['headers']['user-agent']);
+        $agent = mb_trim($test['headers']['user-agent']);
 
         if (array_key_exists($agent, $allTests)) {
             continue;
@@ -89,9 +89,9 @@ foreach ($finder as $file) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('mimmi20/browser-detector');
+$package = new PackageInfo\Package('mimmi20/browser-detector');
 
 echo json_encode([
     'tests'   => $allTests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

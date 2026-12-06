@@ -20,7 +20,7 @@ $parseTime = 0;
 
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
-$parser = new \Woothee\Classifier();
+$parser = new Woothee\Classifier();
 $parser->parse('Test String');
 $initTime = microtime(true) - $start;
 
@@ -69,12 +69,12 @@ while (!$file->eof()) {
 $file = null;
 
 // Get version from composer
-$package = new \PackageInfo\Package('woothee/woothee');
+$package = new PackageInfo\Package('woothee/woothee');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => memory_get_peak_usage(),
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

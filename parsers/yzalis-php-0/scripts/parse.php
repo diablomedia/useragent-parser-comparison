@@ -20,7 +20,7 @@ $parseTime = 0;
 
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
-$uaParser = new \UAParser\UAParser();
+$uaParser = new UAParser\UAParser();
 $uaParser->parse('Test String');
 $initTime = microtime(true) - $start;
 
@@ -71,7 +71,7 @@ $file = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('yzalis/ua-parser');
+$package = new PackageInfo\Package('yzalis/ua-parser');
 
 echo json_encode([
     'results'     => $results,
@@ -79,4 +79,4 @@ echo json_encode([
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

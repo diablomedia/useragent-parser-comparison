@@ -5,9 +5,10 @@ declare(strict_types = 1);
 namespace UserAgentParserComparison\Command\Helper;
 
 use function Safe\preg_replace;
+
 use Symfony\Component\Console\Helper\Helper;
 
-class Normalize extends Helper
+final class Normalize extends Helper
 {
     /**
      * @var string
@@ -19,6 +20,11 @@ class Normalize extends Helper
         return 'normalize';
     }
 
+    /**
+     * @param array<string, array<string, mixed>> $parsed
+     *
+     * @return array<string, array<string, mixed>>
+     */
     public function normalize(array $parsed): array
     {
         $normalized = [];
@@ -76,7 +82,7 @@ class Normalize extends Helper
                     $v = [];
                 }
 
-                if (is_array($v) && array_key_exists($value, $v)) {
+                if (array_key_exists($value, $v)) {
                     $value = $v[$value];
                 }
 

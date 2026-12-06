@@ -21,10 +21,10 @@ $parseTime = 0;
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
 $cacheDir  = __DIR__ . '/../data';
-$fileCache = new \Doctrine\Common\Cache\FilesystemCache($cacheDir);
-$cache     = new \Roave\DoctrineSimpleCache\SimpleCacheAdapter($fileCache);
-$logger    = new \Psr\Log\NullLogger();
-$factory   = new \BrowserDetector\DetectorFactory($cache, $logger);
+$fileCache = new Doctrine\Common\Cache\FilesystemCache($cacheDir);
+$cache     = new Roave\DoctrineSimpleCache\SimpleCacheAdapter($fileCache);
+$logger    = new Psr\Log\NullLogger();
+$factory   = new BrowserDetector\DetectorFactory($cache, $logger);
 $detector  = $factory();
 $detector('Test String');
 $initTime = microtime(true) - $start;
@@ -76,7 +76,7 @@ $file = null;
 $memory = memory_get_peak_usage();
 
 // Get version from composer
-$package = new \PackageInfo\Package('mimmi20/browser-detector');
+$package = new PackageInfo\Package('mimmi20/browser-detector');
 
 echo json_encode([
     'results'     => $results,
@@ -84,4 +84,4 @@ echo json_encode([
     'init_time'   => $initTime,
     'memory_used' => $memory,
     'version'     => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

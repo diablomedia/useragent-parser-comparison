@@ -123,10 +123,13 @@ This prepares the current local parser set and the dependency-free curated
 suite. Historical adapters can still be prepared with their individual
 `prepare.sh` scripts.
 
-The root Composer project also installs the development checks. Run
-`composer phpstan`, `composer psalm`, or `composer php-cs-fixer-check` to inspect
-PHP code. Run `yarn install --frozen-lockfile` before `composer prettier-check`
-for JavaScript formatting.
+The root Composer project also installs the development checks. Install the
+Browscap PHP 7 full adapter dependencies with
+`composer install --working-dir=parsers/browscap-php-7-full` before running
+`composer phpstan` or `composer psalm`; both analyzers load the parser from that
+isolated installation. Run `composer php-cs-fixer-check` for PHP formatting.
+GitHub Actions enforces all three checks on PHP 8.2 and 8.4. For JavaScript
+formatting, run `yarn install --frozen-lockfile` and then `composer prettier-check`.
 
 Each PHP parser has its own `composer.json`, lockfile, and `vendor` directory.
 The root Composer project installs only the comparison CLI. Current adapters

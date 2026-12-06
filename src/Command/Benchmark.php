@@ -12,7 +12,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class Benchmark extends Command
+final class Benchmark extends Command
 {
     protected function configure(): void
     {
@@ -31,7 +31,7 @@ class Benchmark extends Command
         $iterations = $input->getOption('iterations');
         $iterations = (int) $iterations;
 
-        /** @var \UserAgentParserComparison\Command\Helper\Parsers $parserHelper */
+        /** @var Helper\Parsers $parserHelper */
         $parserHelper = $this->getHelper('parsers');
 
         $parsers = $parserHelper->getParsers($input, $output);
@@ -41,9 +41,9 @@ class Benchmark extends Command
         $rows = [];
 
         foreach ($parsers as $parserName => $parser) {
-            $initTime  = 0;
-            $parseTime = 0;
-            $totalTime = 0;
+            $initTime  = 0.0;
+            $parseTime = 0.0;
+            $totalTime = 0.0;
             $memory    = 0;
 
             $output->writeln('Running against the ' . $parserName . ' parser... ');
@@ -75,9 +75,9 @@ class Benchmark extends Command
 
             $rows[] = [
                 $parserName,
-                round($initTime / $iterations, 3) . 's',
-                round($parseTime / $iterations, 3) . 's',
-                round(($totalTime - $initTime - $parseTime) / $iterations, 3) . 's',
+                (string) round($initTime / $iterations, 3) . 's',
+                (string) round($parseTime / $iterations, 3) . 's',
+                (string) round(($totalTime - $initTime - $parseTime) / $iterations, 3) . 's',
                 $this->formatBytes($memory / $iterations),
             ];
         }
@@ -93,6 +93,6 @@ class Benchmark extends Command
         $base     = log($bytes, 1024);
         $suffixes = ['', 'K', 'M', 'G', 'T'];
 
-        return round(pow(1024, $base - floor($base)), $precision) . ' ' . $suffixes[(int) floor($base)];
+        return (string) round(pow(1024, $base - floor($base)), $precision) . ' ' . $suffixes[(int) floor($base)];
     }
 }

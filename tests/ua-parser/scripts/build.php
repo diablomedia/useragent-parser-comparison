@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 ini_set('memory_limit', '-1');
 ini_set('max_execution_time', '-1');
 
@@ -127,7 +127,7 @@ function processFixture($fixture, &$tests, $cache): void
     }
 }
 
-$finder = new \Symfony\Component\Finder\Finder();
+$finder = new Symfony\Component\Finder\Finder();
 $finder->files();
 $finder->name('*.yaml');
 $finder->ignoreDotFiles(true);
@@ -139,7 +139,7 @@ $finder->in(__DIR__ . '/../node_modules/uap-core/tests');
 $finder->in(__DIR__ . '/../node_modules/uap-core/test_resources');
 
 foreach ($finder as $fixture) {
-    /** @var \Symfony\Component\Finder\SplFileInfo $fixture */
+    /** @var Symfony\Component\Finder\SplFileInfo $fixture */
     if (!$fixture->isFile() || $fixture->getExtension() !== 'yaml') {
         continue;
     }
@@ -151,7 +151,7 @@ foreach ($finder as $fixture) {
     processFixture($fixture, $tests, $cache);
 }
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
     'version' => file_get_contents(__DIR__ . '/../version.txt'),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

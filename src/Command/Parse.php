@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 namespace UserAgentParserComparison\Command;
 
-use Exception;
 use function Safe\fclose;
 use function Safe\file_put_contents;
 use function Safe\fopen;
@@ -13,7 +12,9 @@ use function Safe\json_encode;
 use function Safe\mkdir;
 use function Safe\rewind;
 use function Safe\stream_get_contents;
+
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Helper\TableCell;
 use Symfony\Component\Console\Helper\TableSeparator;
@@ -22,14 +23,23 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
-use Symfony\Component\Console\Question\Question;
 
-class Parse extends Command
+final class Parse extends Command
 {
     /**
      * @var string
      */
     private $runDir = __DIR__ . '/../../data/test-runs';
+
+    private function getQuestionHelper(): QuestionHelper
+    {
+        $helper = $this->getHelper('question');
+        if (!$helper instanceof QuestionHelper) {
+            throw new \LogicException('Question helper is unavailable');
+        }
+
+        return $helper;
+    }
 
     protected function configure(): void
     {
@@ -59,10 +69,9 @@ class Parse extends Command
         /** @var string|null $csvFile */
         $csvFile = $input->getOption('csv-file');
 
-        if ($csvFile) {
+        if ($csvFile !== null && $csvFile !== '') {
             $noOutput = true;
             $csv      = true;
-            $csvFile  = (string) $csvFile;
         } elseif ($csv) {
             $output->writeln(
                 '<error>csvFile parameter is required if csv parameter is specified</error>'
@@ -72,10 +81,13 @@ class Parse extends Command
         }
 
         $parserHelper = $this->getHelper('parsers');
+        if (!$parserHelper instanceof Helper\Parsers) {
+            throw new \LogicException('Parser helper is unavailable');
+        }
 
         /** @var Helper\Normalize $normalizeHelper */
         $normalizeHelper = $this->getHelper('normalize');
-        $questionHelper  = $this->getHelper('question');
+        $questionHelper  = $this->getQuestionHelper();
 
         $table = new Table($output);
         $table->setHeaders([
@@ -85,7 +97,7 @@ class Parse extends Command
 
         $parsers = $parserHelper->getParsers($input, $output);
 
-        if ($name) {
+        if ($name !== null && $name !== '') {
             if (file_exists($this->runDir . '/' . $name)) {
                 $output->writeln('<error>Run already exists: ' . $name . '</error>');
 
@@ -102,7 +114,7 @@ class Parse extends Command
             $output->write('  <info> Testing against the <fg=green;options=bold,underscore>' . $parserName . '</> parser... </info>');
             $result = $parser['parse']($filename);
 
-            if (empty($result)) {
+            if ($result === null || $result === []) {
                 ++$failedParsers;
                 $output->writeln(
                     '<error>The <fg=red;options=bold,underscore>' . $parserName . '</> parser did not return any data, there may have been an error</error>'
@@ -115,14 +127,14 @@ class Parse extends Command
                 $parsers[$parserName]['metadata']['version'] = $result['version'];
             }
 
-            if ($name) {
+            if ($name !== null && $name !== '') {
                 if (!file_exists($this->runDir . '/' . $name . '/results/' . $parserName)) {
                     mkdir($this->runDir . '/' . $name . '/results/' . $parserName);
                 }
 
                 file_put_contents(
                     $this->runDir . '/' . $name . '/results/' . $parserName . '/' . basename($filename) . '.json',
-                    json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                    json_encode($result, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE)
                 );
             }
 
@@ -140,7 +152,7 @@ class Parse extends Command
 
                 $rows[] = [
                     new TableCell('<fg=yellow>' . $parsed['useragent'] . '</>', ['colspan' => '7']),
-                    round($parsed['time'], 5) . 's',
+                    (string) round($parsed['time'], 5) . 's',
                 ];
                 $rows[] = [
                     $parsed['parsed']['browser']['name'],
@@ -163,7 +175,7 @@ class Parse extends Command
 
             $answer = '';
 
-            if (!$csv && !$noOutput) {
+            if ($csv !== true && $noOutput !== true) {
                 $table->render();
 
                 $question = new ChoiceQuestion('What would you like to do?', ['Dump as CSV', 'Continue'], 1);
@@ -171,9 +183,7 @@ class Parse extends Command
                 $answer = $questionHelper->ask($input, $output, $question);
             }
 
-            if (($csv || $answer === 'Dump as CSV') && $csvFile) {
-                $csvOutput = '';
-
+            if (($csv === true || $answer === 'Dump as CSV') && $csvFile !== null && $csvFile !== '') {
                 try {
                     $title = [
                         'useragent',
@@ -188,8 +198,8 @@ class Parse extends Command
                         'time',
                     ];
 
-                    $csvOutput .= $this->putcsv($title, $csvFile) . "\n";
-                } catch (Exception $e) {
+                    $this->putcsv($title, $csvFile);
+                } catch (\Exception $e) {
                     $output->writeln('<error> error</error>');
                 }
 
@@ -208,26 +218,20 @@ class Parse extends Command
                     ];
 
                     try {
-                        $csvOutput .= $this->putcsv($out, $csvFile) . "\n";
-                    } catch (Exception $e) {
+                        $this->putcsv($out, $csvFile);
+                    } catch (\Exception $e) {
                         $output->writeln('<error> error</error>');
                     }
                 }
 
-                if ($csvFile) {
-                    $output->writeln('Wrote CSV data to ' . $csvFile);
-                } else {
-                    $output->writeln($csvOutput);
-                    $question = new Question('Press enter to continue', 'yes');
-                    $questionHelper->ask($input, $output, $question);
-                }
+                $output->writeln('Wrote CSV data to ' . $csvFile);
             }
         }
 
-        if ($name) {
+        if ($name !== null && $name !== '') {
             file_put_contents(
                 $this->runDir . '/' . $name . '/metadata.json',
-                json_encode(['parsers' => $parsers, 'date' => time(), 'file' => basename($filename)], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+                json_encode(['parsers' => $parsers, 'date' => time(), 'file' => basename($filename)], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE)
             );
         }
 
@@ -237,12 +241,13 @@ class Parse extends Command
     /**
      * @throws \Exception if cannot open file stream
      */
+    /** @param array<int, mixed> $input */
     private function putcsv(array $input, string $csvFile): string
     {
         $delimiter = ',';
         $enclosure = '"';
 
-        if ($csvFile) {
+        if ($csvFile !== '') {
             $fp = fopen($csvFile, 'a+');
         } else {
             $fp = fopen('php://temp', 'r+');
@@ -250,10 +255,10 @@ class Parse extends Command
 
         fputcsv($fp, $input, $delimiter, $enclosure);
         rewind($fp);
-        $data = rtrim((string) stream_get_contents($fp), "\n");
+        $data = mb_rtrim(stream_get_contents($fp), "\n");
         fclose($fp);
 
-        if ($csvFile) {
+        if ($csvFile !== '') {
             return '';
         }
 

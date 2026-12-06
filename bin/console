@@ -12,17 +12,17 @@ use Symfony\Component\Console\Application;
 
 $application = new Application();
 
-$parserHelper = new \UserAgentParserComparison\Command\Helper\Parsers();
+$parserHelper = new UserAgentParserComparison\Command\Helper\Parsers();
 $application->getHelperSet()->set($parserHelper);
 
-$normalizeHelper = new \UserAgentParserComparison\Command\Helper\Normalize();
+$normalizeHelper = new UserAgentParserComparison\Command\Helper\Normalize();
 $application->getHelperSet()->set($normalizeHelper);
 
-$application->add(new \UserAgentParserComparison\Command\Test());
-$application->add(new \UserAgentParserComparison\Command\Normalize());
-$application->add(new \UserAgentParserComparison\Command\Parse());
-$application->add(new \UserAgentParserComparison\Command\Benchmark());
-$application->add(new \UserAgentParserComparison\Command\Analyze());
-$application->add(new \UserAgentParserComparison\Command\Compare());
+$application->addCommand(new UserAgentParserComparison\Command\Test());
+$application->addCommand(new UserAgentParserComparison\Command\Normalize());
+$application->addCommand(new UserAgentParserComparison\Command\Parse());
+$application->addCommand(new UserAgentParserComparison\Command\Benchmark());
+$application->addCommand(new UserAgentParserComparison\Command\Analyze());
+$application->addCommand(new UserAgentParserComparison\Command\Compare());
 
 $application->run();

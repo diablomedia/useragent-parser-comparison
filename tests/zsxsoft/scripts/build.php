@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types = 1);
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
+error_reporting(\E_ERROR | \E_WARNING | \E_PARSE);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
@@ -13,7 +13,7 @@ $brands = [];
 $file   = new SplFileObject(__DIR__ . '/../vendor/zsxsoft/php-useragent/lib/useragent_detect_device.php');
 $file->setFlags(SplFileObject::DROP_NEW_LINE);
 while (!$file->eof()) {
-    $line = trim($file->fgets());
+    $line = mb_trim($file->fgets());
     preg_match('/^\$brand = ("|\')(.*)("|\');$/', $line, $matches);
 
     if (count($matches) > 0) {
@@ -41,7 +41,7 @@ foreach ($provider as $data) {
 
         foreach ($brands as $brand) {
             if (mb_strpos($data[1][8], $brand) !== false) {
-                $model = trim(str_replace($brand, '', $data[1][8]));
+                $model = mb_trim(str_replace($brand, '', $data[1][8]));
 
                 break;
             }
@@ -70,9 +70,9 @@ foreach ($provider as $data) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('zsxsoft/php-useragent');
+$package = new PackageInfo\Package('zsxsoft/php-useragent');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

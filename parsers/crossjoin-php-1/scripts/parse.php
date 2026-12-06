@@ -21,11 +21,11 @@ $parseTime = 0;
 $start = microtime(true);
 require __DIR__ . '/../vendor/autoload.php';
 $cacheDir = __DIR__ . '/../data';
-\Crossjoin\Browscap\Cache\File::setCacheDirectory($cacheDir);
-\Crossjoin\Browscap\Browscap::setDatasetType(\Crossjoin\Browscap\Browscap::DATASET_TYPE_LARGE);
-$updater = new \Crossjoin\Browscap\Updater\None();
-\Crossjoin\Browscap\Browscap::setUpdater($updater);
-$browscap = new \Crossjoin\Browscap\Browscap();
+Crossjoin\Browscap\Cache\File::setCacheDirectory($cacheDir);
+Crossjoin\Browscap\Browscap::setDatasetType(Crossjoin\Browscap\Browscap::DATASET_TYPE_LARGE);
+$updater = new Crossjoin\Browscap\Updater\None();
+Crossjoin\Browscap\Browscap::setUpdater($updater);
+$browscap = new Crossjoin\Browscap\Browscap();
 $browscap->getBrowser('Test String');
 $initTime = microtime(true) - $start;
 
@@ -74,12 +74,12 @@ while (!$file->eof()) {
 $file = null;
 
 // Get version from composer
-$package = new \PackageInfo\Package('crossjoin/browscap');
+$package = new PackageInfo\Package('crossjoin/browscap');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => memory_get_peak_usage(),
-    'version'     => $package->getVersion() . '-' . \Crossjoin\Browscap\Browscap::getParser()->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    'version'     => $package->getVersion() . '-' . Crossjoin\Browscap\Browscap::getParser()->getVersion(),
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

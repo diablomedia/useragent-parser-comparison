@@ -73,12 +73,12 @@ while (!$file->eof()) {
 $file = null;
 
 // Get version from composer
-$package = new \PackageInfo\Package('browscap/browscap-php');
+$package = new PackageInfo\Package('browscap/browscap-php');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'results'     => $results,
     'parse_time'  => $parseTime,
     'init_time'   => $initTime,
     'memory_used' => memory_get_peak_usage(),
     'version'     => $package->getVersion() . '-' . $browscap->getSourceVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

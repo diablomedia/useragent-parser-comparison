@@ -4,7 +4,6 @@ declare(strict_types = 1);
 
 namespace UserAgentParserComparison\Command;
 
-use Exception;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
@@ -12,7 +11,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class Compare extends Command
+final class Compare extends Command
 {
     protected function configure(): void
     {
@@ -27,7 +26,7 @@ class Compare extends Command
     }
 
     /**
-     * @throws Exception
+     * @throws \Exception
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
@@ -39,7 +38,7 @@ class Compare extends Command
         $application = $this->getApplication();
 
         if ($application === null) {
-            throw new Exception('Could not retrieve Symfony Application, aborting');
+            throw new \Exception('Could not retrieve Symfony Application, aborting');
         }
 
         if (empty($name)) {
@@ -80,7 +79,7 @@ class Compare extends Command
                 $arguments['--suites'] = $input->getOption('suites');
             }
 
-            $testInput  = new ArrayInput($arguments);
+            $testInput = new ArrayInput($arguments);
             $testInput->setInteractive($input->isInteractive());
             $returnCode = $command->run($testInput, $output);
 
@@ -99,7 +98,7 @@ class Compare extends Command
 
         $normalizeInput = new ArrayInput($arguments);
         $normalizeInput->setInteractive($input->isInteractive());
-        $returnCode     = $command->run($normalizeInput, $output);
+        $returnCode = $command->run($normalizeInput, $output);
 
         if ($returnCode > 0) {
             $output->writeln('<error>There was an error executing the "normalize" command, cannot continue.</error>');
@@ -118,7 +117,7 @@ class Compare extends Command
 
         $analyzeInput = new ArrayInput($arguments);
         $analyzeInput->setInteractive($input->isInteractive());
-        $returnCode   = $command->run($analyzeInput, $output);
+        $returnCode = $command->run($analyzeInput, $output);
 
         if ($returnCode > 0) {
             $output->writeln('<error>There was an error executing the "analyze" command, cannot continue.</error>');

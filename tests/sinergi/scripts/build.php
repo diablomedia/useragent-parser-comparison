@@ -13,7 +13,7 @@ foreach ($provider->strings as $string) {
     foreach ($string as $field) {
         $ua = explode("\n", (string) $field->field[6]);
         $ua = array_map('trim', $ua);
-        $ua = trim(implode(' ', $ua));
+        $ua = mb_trim(implode(' ', $ua));
 
         $browser        = (string) $field->field[0];
         $browserVersion = (string) $field->field[1];
@@ -43,9 +43,9 @@ foreach ($provider->strings as $string) {
 }
 
 // Get version from composer
-$package = new \PackageInfo\Package('sinergi/browser-detector');
+$package = new PackageInfo\Package('sinergi/browser-detector');
 
-echo (new \JsonClass\Json())->encode([
+echo (new JsonClass\Json())->encode([
     'tests'   => $uas,
     'version' => $package->getVersion(),
-], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
