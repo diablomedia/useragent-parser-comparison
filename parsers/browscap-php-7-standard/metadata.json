@@ -4,5 +4,6 @@
     "local": true,
     "maintained": true,
     "api": false,
-    "data_source": "browscap"
+    "data_source": "browscap",
+    "latest": true
 }

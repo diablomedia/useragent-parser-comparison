@@ -4,5 +4,6 @@
     "local": true,
     "maintained": true,
     "api": false,
-    "data_source": "ua-parser"
+    "data_source": "ua-parser",
+    "latest": true
 }

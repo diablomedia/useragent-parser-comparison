@@ -4,5 +4,6 @@
     "local": true,
     "maintained": true,
     "api": false,
-    "data_source": "donatj"
+    "data_source": "donatj",
+    "latest": true
 }

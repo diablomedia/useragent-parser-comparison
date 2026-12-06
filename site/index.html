@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Compare user agent parser accuracy, coverage, speed and memory across PHP and JavaScript adapters."
+        />
+        <title>User Agent Parser Comparison</title>
+        <link rel="stylesheet" href="style.css" />
+        <script defer src="app.js"></script>
+    </head>
+    <body>
+        <main>
+            <header class="hero">
+                <div class="eyebrow">DIABLO MEDIA · PARSER LAB</div>
+                <h1>User Agent Parser<br /><em>Comparison</em></h1>
+                <p>
+                    Explore accuracy, coverage, time, and memory across PHP and
+                    JavaScript parsers. Current runs use the same inputs for
+                    every adapter; 2018 results are available as an archive.
+                </p>
+                <div class="hero-meta">
+                    <span id="run-status">Loading results…</span
+                    ><a
+                        href="https://github.com/diablomedia/useragent-parser-comparison"
+                        >View source ↗</a
+                    >
+                </div>
+            </header>
+            <section class="controls" aria-label="Comparison filters">
+                <div class="control">
+                    <label for="run">Run</label
+                    ><select id="run"></select>
+                </div>
+                <div class="control">
+                    <label for="language">Language</label
+                    ><select id="language"
+                        ><option value="all">All languages</option
+                        ><option value="PHP">PHP</option
+                        ><option value="JavaScript">JavaScript</option></select
+                    >
+                </div>
+                <div class="control search">
+                    <label for="search">Parser</label
+                    ><input
+                        id="search"
+                        type="search"
+                        placeholder="Search parsers…"
+                    />
+                </div>
+                <label class="toggle"
+                    ><input id="latest" type="checkbox" checked /><span
+                        >Latest adapters only</span
+                    ></label
+                >
+            </section>
+            <nav class="tabs" aria-label="Results view">
+                <button
+                    id="accuracy-tab"
+                    type="button"
+                    class="active"
+                    aria-selected="true"
+                >
+                    Accuracy</button
+                ><button id="benchmark-tab" type="button" aria-selected="false">
+                    Performance
+                </button>
+            </nav>
+            <section class="context" id="context" aria-live="polite"></section>
+            <section class="table-wrap" aria-label="Parser results">
+                <table>
+                    <thead id="head"></thead>
+                    <tbody id="body"></tbody>
+                </table>
+                <p id="empty" class="empty" hidden>
+                    No parsers match these filters.
+                </p>
+            </section>
+            <section
+                class="detail"
+                id="detail"
+                hidden
+                aria-live="polite"
+            ></section>
+            <footer>
+                <p>
+                    Accuracy is measured against known answers. Coverage is the
+                    share of expected properties a parser reports. A high
+                    accuracy score with low coverage may reflect fewer scored
+                    fields.
+                </p>
+                <p>
+                    Current performance uses three fresh processes per adapter
+                    and reports medians. GitHub-hosted runner hardware can vary;
+                    changes between runs are directional, especially when the
+                    runner changes. Historical 2018 measurements used a
+                    different method and are kept separate.
+                </p>
+                <p>
+                    <a
+                        href="https://github.com/diablomedia/useragent-parser-comparison#how-to-use"
+                        >Run comparisons locally ↗</a
+                    >
+                </p>
+            </footer>
+        </main>
+    </body>
+</html>

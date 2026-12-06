@@ -1,0 +1,86 @@
+name: Publish parser comparisons
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: parser-comparison-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, simplexml
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare current adapters and known-answer suite
+        run: |
+          ./bin/prepare
+          for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 woothee-js-1; do
+            npm ci --prefix "parsers/$parser" --no-audit --no-fund
+          done
+      - name: Compare accuracy
+        run: php bin/console compare --suites=curated --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
+      - name: Measure wall time, CPU, and memory
+        run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
+      - name: Load previous run history
+        run: |
+          if git ls-remote --exit-code --heads origin pages-data >/dev/null; then
+            git fetch --no-tags origin pages-data:refs/remotes/origin/pages-data
+            mkdir -p "$RUNNER_TEMP/previous"
+            git archive origin/pages-data snapshots | tar -x -C "$RUNNER_TEMP/previous"
+          fi
+      - name: Build site
+        run: |
+          python3 scripts/build_pages.py \
+            --summary data/test-runs/pages-current/summary.json \
+            --benchmark "$RUNNER_TEMP/benchmark.json" \
+            --expected data/test-runs/pages-current/expected/normalized/curated.json \
+            --previous "$RUNNER_TEMP/previous/snapshots" \
+            --output dist \
+            --commit "$GITHUB_SHA"
+      - name: Save run history
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/pages-data; then
+            git worktree add --detach "$RUNNER_TEMP/pages-data" origin/pages-data
+            git -C "$RUNNER_TEMP/pages-data" switch -C pages-data
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages-data" "$GITHUB_SHA"
+            git -C "$RUNNER_TEMP/pages-data" switch --orphan pages-data
+          fi
+          git -C "$RUNNER_TEMP/pages-data" rm -r -q --ignore-unmatch .
+          cp -R dist/. "$RUNNER_TEMP/pages-data/"
+          git -C "$RUNNER_TEMP/pages-data" add -A
+          if ! git -C "$RUNNER_TEMP/pages-data" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/pages-data" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update parser comparison for ${GITHUB_SHA:0:12}"
+          fi
+          git -C "$RUNNER_TEMP/pages-data" push origin HEAD:pages-data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
