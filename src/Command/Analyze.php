@@ -146,6 +146,7 @@ class Analyze extends Command
 
         foreach ($tests as $testName => $testData) {
             $this->comparison[$testName] = [];
+            $expectedOccurrences = [];
 
             $expectedFilename = $this->runDir . '/' . $run . '/expected/normalized/' . $testName . '.json';
 
@@ -189,12 +190,21 @@ class Analyze extends Command
 
                 foreach ($testResult['results'] as $data) {
                     $expectedResults['tests'][$data['useragent']] = $data['parsed'];
+                    $expectedOccurrences[$data['useragent']] = ($expectedOccurrences[$data['useragent']] ?? 0) + 1;
                 }
             }
 
             if (!isset($expectedResults['tests']) || !is_array($expectedResults['tests']) || empty($expectedResults['tests'])) {
                 $errors[] = 'No expected agents for ' . $testName;
                 continue;
+            }
+
+            // A test suite has one row per expected agent; a file comparison may
+            // contain repeated rows, which should contribute to coverage equally.
+            if ($expectedOccurrences === []) {
+                foreach ($expectedResults['tests'] as $agent => $result) {
+                    $expectedOccurrences[$agent] = 1;
+                }
             }
 
             $rows[] = [new TableCell($headerMessage, ['colspan' => 7])];
@@ -205,7 +215,7 @@ class Analyze extends Command
                 foreach (['browser', 'platform', 'device'] as $section) {
                     foreach (($result[$section] ?? []) as $value) {
                         if ($value !== null) {
-                            ++$expectedPropertyCount;
+                            $expectedPropertyCount += $expectedOccurrences[$agent];
                         }
                     }
                 }
@@ -256,6 +266,7 @@ class Analyze extends Command
             $possibleScores = [];
             $report['suites'][$testName] = [
                 'expected_agents' => count($expectedResults['tests']),
+                'expected_occurrences' => array_sum($expectedOccurrences),
                 'expected_properties' => $expectedPropertyCount,
                 'source' => $testData['metadata']['data_source'] ?? ($this->options['file'] ?? null),
                 'parsers' => [],
@@ -297,12 +308,16 @@ class Analyze extends Command
 
                 $parserScores[$parserName][$testName]   = 0;
                 $possibleScores[$parserName][$testName] = 0;
+                $scoredOccurrences = [];
 
                 foreach ($testResult['results'] as $data) {
-                    if (!isset($expectedResults['tests'][$data['useragent']])) {
+                    $agent = $data['useragent'];
+                    if (!isset($expectedResults['tests'][$agent])
+                        || ($scoredOccurrences[$agent] ?? 0) >= ($expectedOccurrences[$agent] ?? 0)) {
                         continue;
                     }
-                    $expected = $expectedResults['tests'][$data['useragent']];
+                    $scoredOccurrences[$agent] = ($scoredOccurrences[$agent] ?? 0) + 1;
+                    $expected = $expectedResults['tests'][$agent];
                     $failures = [];
 
                     foreach (['browser', 'platform', 'device'] as $compareKey) {

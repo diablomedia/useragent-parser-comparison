@@ -152,6 +152,11 @@ php bin/console compare files/travis-test.txt \
 
 This will prompt you to select which Test Suite to use, as well as which parser you want to test against (multiples of both can be selected). After the tests are performed, a normalization step takes place where the values of the different properties will be normalized to make comparison more relevant (special characters and spaces replaced, lower-cased, various mappings performed). After that, the results can be analyzed.
 
+Each run writes `summary.json` with `expected_agents` for distinct user-agent
+strings, `expected_occurrences` for reference rows (including repeats), and
+`expected_properties` counted over those rows. Coverage compares scored and
+available properties over the same reference population.
+
 ### Perform a benchmark:
 
 `./bin/console benchmark path/to/file --iterations=5`
