@@ -37,6 +37,10 @@ final class Parsers extends Helper
 
         /** @var \SplFileInfo $parserDir */
         foreach (new \FilesystemIterator($this->parsersDir) as $parserDir) {
+            if (!$parserDir->isDir() || !is_file($parserDir->getPathname() . '/parse.sh')) {
+                continue;
+            }
+
             $metadata = [];
 
             if (file_exists($parserDir->getPathname() . '/metadata.json')) {

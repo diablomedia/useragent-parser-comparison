@@ -21,9 +21,6 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer install --no-interaction --prefer-dist --no-progress
-      # The root package deliberately does not depend on a parser. Static
-      # analysis loads the 7.x parser from its isolated Composer installation.
-      - run: composer install --working-dir=parsers/browscap-php-7-full --no-interaction --prefer-dist --no-progress
       - run: composer phpstan
       - run: composer psalm
       - run: composer php-cs-fixer-check

@@ -11,7 +11,6 @@ use MatthiasMullie\Scrapbook\Adapters\MemoryStore;
 use MatthiasMullie\Scrapbook\Psr16\SimpleCache;
 use Psr\Log\NullLogger;
 
-/** @psalm-api Used by the isolated Browscap parser scripts. */
 final class BrowscapPhpAdapter
 {
     /** @param array<int, string> $arguments */
@@ -22,10 +21,10 @@ final class BrowscapPhpAdapter
         string $packageName,
         float $bootStartedAt,
     ): void {
-        require_once __DIR__ . '/../../vendor/autoload.php';
-
         $memoryLimit = getenv('BROWSCAP_PHP_MEMORY_LIMIT');
-        \Safe\ini_set('memory_limit', $memoryLimit !== false && $memoryLimit !== '' ? $memoryLimit : '2G');
+        if (ini_set('memory_limit', $memoryLimit !== false && $memoryLimit !== '' ? $memoryLimit : '2G') === false) {
+            throw new \RuntimeException('Could not set parser memory limit');
+        }
 
         if (!is_file($autoloadFile)) {
             throw new \RuntimeException('Install parser dependencies first: ' . $autoloadFile);

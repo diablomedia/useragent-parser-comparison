@@ -8,7 +8,7 @@ $adapterDir    = dirname(__DIR__);
 $tag           = getenv('BROWSCAP_DATA_TAG') ?: 'data-6001008.1';
 $iniFile       = getenv('BROWSCAP_FULL_INI') ?: $comparisonDir . '/data/browscap-release/' . $tag . '/full_php_browscap.ini';
 
-require $comparisonDir . '/src/Support/BrowscapPhpAdapter.php';
+require $comparisonDir . '/parsers/_shared/BrowscapPhpAdapter.php';
 
 UserAgentParserComparison\Support\BrowscapPhpAdapter::run(
     $argv,

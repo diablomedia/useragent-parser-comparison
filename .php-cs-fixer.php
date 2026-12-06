@@ -18,7 +18,7 @@ $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__ . '/tests')
     ->in(__DIR__ . '/parsers')
     ->exclude('vendor')
-    ->append([__FILE__, __DIR__ . '/analysis-autoload.php']);
+    ->append([__FILE__]);
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)

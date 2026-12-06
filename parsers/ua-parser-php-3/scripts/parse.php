@@ -9,7 +9,7 @@ use UserAgentParserComparison\Support\ParserRunner;
 
 $comparisonDir = dirname(__DIR__, 3);
 require dirname(__DIR__) . '/vendor/autoload.php';
-require $comparisonDir . '/src/Support/ParserRunner.php';
+require $comparisonDir . '/parsers/_shared/ParserRunner.php';
 
 ParserRunner::run($argv, static function (): callable {
     $parser = Parser::create();
