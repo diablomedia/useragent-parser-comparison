@@ -1,5 +1,6 @@
 {
     "name": "Woothee JS Parser 1.x",
     "language": "JavaScript",
-    "data_source": "woothee"
+    "data_source": "woothee",
+    "latest": true
 }

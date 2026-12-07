@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Compare user agent parser accuracy, coverage, speed and memory across available adapters."
+        />
+        <title>User Agent Parser Comparison</title>
+        <link rel="stylesheet" href="style.css" />
+        <script defer src="app.js"></script>
+    </head>
+    <body>
+        <main>
+            <header class="hero">
+                <div class="eyebrow">DIABLO MEDIA · PARSER LAB</div>
+                <h1>User Agent Parser<br /><em>Comparison</em></h1>
+                <p>
+                    Explore accuracy, coverage, time, and memory across
+                    user-agent parsers. Current runs use the same inputs for
+                    every adapter; 2018 results are available as an archive.
+                </p>
+                <div class="hero-meta">
+                    <span id="run-status">Loading results…</span
+                    ><a
+                        href="https://github.com/diablomedia/useragent-parser-comparison"
+                        >View source ↗</a
+                    >
+                </div>
+            </header>
+            <section
+                class="controls"
+                id="comparison-controls"
+                aria-label="Comparison filters"
+            >
+                <div class="control">
+                    <label for="run">Run</label
+                    ><select id="run"></select>
+                </div>
+                <div class="control">
+                    <label for="language">Language</label
+                    ><select id="language"
+                        ><option value="all">All languages</option
+                        ><option value="PHP">PHP</option
+                        ><option value="JavaScript">JavaScript</option></select
+                    >
+                </div>
+                <div class="control search">
+                    <label for="search">Parser</label
+                    ><input
+                        id="search"
+                        type="search"
+                        placeholder="Search parsers…"
+                    />
+                </div>
+                <label class="toggle"
+                    ><input id="latest" type="checkbox" checked /><span
+                        >Latest adapters only</span
+                    ></label
+                >
+            </section>
+            <nav class="tabs" aria-label="Results view">
+                <button
+                    id="accuracy-tab"
+                    type="button"
+                    class="active"
+                    aria-selected="true"
+                >
+                    Accuracy</button
+                ><button id="benchmark-tab" type="button" aria-selected="false">
+                    Performance</button
+                ><button id="inspect-tab" type="button" aria-selected="false">
+                    Inspect parser
+                </button>
+            </nav>
+            <section class="context" id="context" aria-live="polite"></section>
+            <section
+                class="table-wrap"
+                id="parser-table"
+                aria-label="Parser results"
+            >
+                <table>
+                    <thead id="head"></thead>
+                    <tbody id="body"></tbody>
+                </table>
+                <p id="empty" class="empty" hidden>
+                    No parsers match these filters.
+                </p>
+            </section>
+            <section
+                class="detail"
+                id="detail"
+                hidden
+                aria-live="polite"
+            ></section>
+            <section class="parser-inspector" id="parser-inspector" hidden>
+                <div class="inspector-heading">
+                    <div>
+                        <h2>Inspect a parser</h2>
+                        <p>
+                            Find user agents whose reported values differ from
+                            this suite’s expected answers.
+                        </p>
+                    </div>
+                    <span class="inspector-note"
+                        >Missing results are tracked separately</span
+                    >
+                </div>
+                <div class="controls inspector-controls">
+                    <div class="control">
+                        <label for="inspect-parser">Parser</label>
+                        <select id="inspect-parser"></select>
+                    </div>
+                    <div class="control">
+                        <label for="inspect-dataset">Test dataset</label>
+                        <select id="inspect-dataset"></select>
+                    </div>
+                    <div class="control">
+                        <label for="inspect-field">Field</label>
+                        <select id="inspect-field"
+                            ><option value="">All fields</option></select
+                        >
+                    </div>
+                    <div class="control search">
+                        <label for="inspect-search">Find an agent</label>
+                        <input
+                            id="inspect-search"
+                            type="search"
+                            placeholder="Search user-agent strings…"
+                        />
+                    </div>
+                </div>
+                <p class="inspector-caveat" id="inspect-caveat" hidden>
+                    These expected answers come from the selected parser project
+                    and may favor its own parser.
+                </p>
+                <div
+                    class="inspector-statuses"
+                    id="inspect-statuses"
+                    aria-label="Result status"
+                ></div>
+                <p
+                    class="agent-status"
+                    id="inspect-count"
+                    aria-live="polite"
+                ></p>
+                <div id="inspect-list" class="agent-list"></div>
+                <div class="agent-pagination">
+                    <button id="inspect-prev" type="button" disabled>
+                        Previous
+                    </button>
+                    <span id="inspect-page"></span>
+                    <button id="inspect-next" type="button" disabled>
+                        Next
+                    </button>
+                </div>
+            </section>
+            <section class="agent-explorer" id="agent-explorer" hidden>
+                <h2>Compare individual agents</h2>
+                <p>
+                    Choose a test dataset to compare expected results and see
+                    how many parsers match every stated field. Open a row for
+                    the full parser results.
+                </p>
+                <div class="controls">
+                    <div class="control">
+                        <label for="dataset">Test dataset</label>
+                        <select id="dataset"
+                            ><option value="">Choose a dataset…</option></select
+                        >
+                    </div>
+                    <div class="control search">
+                        <label for="agent-search">Find an agent</label>
+                        <input
+                            id="agent-search"
+                            type="search"
+                            placeholder="Search user-agent strings…"
+                            disabled
+                        />
+                    </div>
+                </div>
+                <p
+                    id="agent-status"
+                    class="agent-status"
+                    aria-live="polite"
+                ></p>
+                <div id="agent-list" class="agent-list"></div>
+                <div class="agent-pagination">
+                    <button id="agent-prev" type="button" disabled>
+                        Previous
+                    </button>
+                    <span id="agent-page"></span>
+                    <button id="agent-next" type="button" disabled>Next</button>
+                </div>
+            </section>
+            <footer>
+                <p>
+                    Accuracy is measured against known answers. Coverage is the
+                    share of expected properties a parser reports. A high
+                    accuracy score with low coverage may reflect fewer scored
+                    fields.
+                </p>
+                <p>
+                    Current performance uses three fresh processes per adapter
+                    and reports medians. Init and parse times come from each
+                    adapter; parse time per agent and throughput are derived
+                    from the total parse time. Extra is wall time after init and
+                    parse. Parser memory is adapter-reported and varies by
+                    language; peak RSS is measured by the operating system.
+                    GitHub-hosted runner hardware can vary; changes between runs
+                    are directional, especially when the runner changes.
+                    Historical 2018 measurements used a different method and are
+                    kept separate.
+                </p>
+                <p>
+                    <a
+                        href="https://github.com/diablomedia/useragent-parser-comparison#how-to-use"
+                        >Run comparisons locally ↗</a
+                    >
+                </p>
+            </footer>
+        </main>
+    </body>
+</html>

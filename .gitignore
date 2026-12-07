@@ -8,3 +8,8 @@
 /node_modules
 .DS_Store
 /data/browscap-release/
+
+# Generated dashboard and Python caches
+/dist/
+/previous-snapshots/
+__pycache__/

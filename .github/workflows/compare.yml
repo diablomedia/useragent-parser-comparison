@@ -24,6 +24,8 @@ jobs:
       - run: composer phpstan
       - run: composer psalm
       - run: composer php-cs-fixer-check
+      - run: python3 -m unittest discover -s scripts/tests
+      - run: node --check site/app.js
 
   compare:
     runs-on: ubuntu-latest

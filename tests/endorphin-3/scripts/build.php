@@ -125,9 +125,9 @@ foreach ($finder as $fixture) {
 }
 
 // Get version from composer
-$package = new PackageInfo\Package('endorphin-studio/browser-detector');
+$version = Composer\InstalledVersions::getPrettyVersion('endorphin-studio/browser-detector');
 
 echo json_encode([
     'tests'   => $uas,
-    'version' => $package->getVersion(),
+    'version' => $version,
 ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

@@ -1,0 +1,110 @@
+name: Publish parser comparisons
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: parser-comparison-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pinned Browscap accuracy fixtures
+        uses: actions/checkout@v4
+        with:
+          repository: diablomedia/browscap
+          ref: bdb6f8af278b313c4fe32b690039d826f047d18f
+          path: browscap-fixtures
+          persist-credentials: false
+      - name: Check out pinned UA Parser accuracy fixtures
+        uses: actions/checkout@v4
+        with:
+          repository: ua-parser/uap-core
+          ref: 286809e09706ea891b9434ed875574d65e0ff6b7
+          path: uap-core-fixtures
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, simplexml
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare adapters and test suites
+        run: |
+          ./bin/prepare
+          for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 woothee-js-1; do
+            npm ci --prefix "parsers/$parser" --no-audit --no-fund
+          done
+          for suite in donatj endorphin-3 endorphin-4 ua-parser uaparserjs whichbrowser woothee zsxsoft; do
+            composer install --working-dir="tests/$suite" --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
+          done
+          for suite in matomo sinergi; do
+            composer install --working-dir="tests/$suite" --prefer-source --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
+          done
+          npm ci --prefix tests/uaparserjs --no-audit --no-fund
+      - name: Compare accuracy
+        env:
+          BROWSCAP_BUILDER_CHECKOUT: ${{ github.workspace }}/browscap-fixtures
+          UAP_CORE_FIXTURES: ${{ github.workspace }}/uap-core-fixtures
+        run: php bin/console compare --suites=curated,browscap,donatj,endorphin-3,endorphin-4,matomo,sinergi,ua-parser,uaparserjs,whichbrowser,woothee,zsxsoft --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
+      - name: Measure wall time, CPU, and memory
+        run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
+      - name: Load previous run history
+        run: |
+          if git ls-remote --exit-code --heads origin pages-data >/dev/null; then
+            git fetch --no-tags origin pages-data:refs/remotes/origin/pages-data
+            mkdir -p "$RUNNER_TEMP/previous"
+            git archive origin/pages-data snapshots | tar -x -C "$RUNNER_TEMP/previous"
+          fi
+      - name: Build site
+        run: |
+          python3 scripts/build_pages.py \
+            --summary data/test-runs/pages-current/summary.json \
+            --benchmark "$RUNNER_TEMP/benchmark.json" \
+            --expected data/test-runs/pages-current/expected/normalized/curated.json \
+            --previous "$RUNNER_TEMP/previous/snapshots" \
+            --output dist \
+            --commit "$GITHUB_SHA"
+      - name: Save run history
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/pages-data; then
+            git worktree add --detach "$RUNNER_TEMP/pages-data" origin/pages-data
+            git -C "$RUNNER_TEMP/pages-data" switch -C pages-data
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages-data" "$GITHUB_SHA"
+            git -C "$RUNNER_TEMP/pages-data" switch --orphan pages-data
+          fi
+          git -C "$RUNNER_TEMP/pages-data" rm -r -q --ignore-unmatch .
+          cp -R dist/. "$RUNNER_TEMP/pages-data/"
+          git -C "$RUNNER_TEMP/pages-data" add -A
+          if ! git -C "$RUNNER_TEMP/pages-data" diff --cached --quiet; then
+            git -C "$RUNNER_TEMP/pages-data" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update parser comparison for ${GITHUB_SHA:0:12}"
+          fi
+          git -C "$RUNNER_TEMP/pages-data" push origin HEAD:pages-data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -70,9 +70,9 @@ foreach ($provider as $data) {
 }
 
 // Get version from composer
-$package = new PackageInfo\Package('zsxsoft/php-useragent');
+$version = Composer\InstalledVersions::getPrettyVersion('zsxsoft/php-useragent');
 
 echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
-    'version' => $package->getVersion(),
+    'version' => $version,
 ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

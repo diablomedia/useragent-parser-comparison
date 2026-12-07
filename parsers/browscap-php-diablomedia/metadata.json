@@ -1,8 +1,9 @@
 {
-    "name": "Diablo Media Browscap PHP (compact standard)",
+    "name": "Diablo Media Browscap PHP (compact full)",
     "language": "PHP",
     "local": true,
     "maintained": true,
     "api": false,
-    "data_source": "browscap"
+    "data_source": "browscap",
+    "latest": true
 }

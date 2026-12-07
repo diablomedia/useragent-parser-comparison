@@ -1,0 +1,968 @@
+{
+  "accuracy": {
+    "id": "2018-accuracy",
+    "label": "2018 accuracy archive",
+    "date": "2018-06-08",
+    "rows": [
+      {
+        "parser": "3rd-eden-useragent-js-2",
+        "legacy_label": "3rd-eden-useragent-js-2",
+        "version": "2.3.0",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 66025,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 44378,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 18918,
+          "scored": 89948
+        },
+        "overall": {
+          "correct": 129321,
+          "scored": 235438
+        }
+      },
+      {
+        "parser": "browscap-js-1",
+        "legacy_label": "browscap-js-1",
+        "version": "1.11.6000028",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 71865,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54019,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 101811,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 227695,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "browscap-js-2",
+        "legacy_label": "browscap-js-2",
+        "version": "2.2.6000028",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 71865,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54019,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 101811,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 227695,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "browscap-php-2",
+        "legacy_label": "browscap-php-2",
+        "version": "2.1.1-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 72107,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54093,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 102103,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 228303,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "browscap-php-3-full",
+        "legacy_label": "browscap-php-3-full",
+        "version": "3.1.0-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 71993,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54059,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 102128,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 228180,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "browscap-php-3-lite",
+        "legacy_label": "browscap-php-3-lite",
+        "version": "3.1.0-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 31856,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 24905,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 41083,
+          "scored": 59472
+        },
+        "overall": {
+          "correct": 97844,
+          "scored": 204962
+        }
+      },
+      {
+        "parser": "browscap-php-3-standard",
+        "legacy_label": "browscap-php-3-standard",
+        "version": "3.1.0-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 66827,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 31478,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 51418,
+          "scored": 59472
+        },
+        "overall": {
+          "correct": 149723,
+          "scored": 204962
+        }
+      },
+      {
+        "parser": "browscap-php-4-full",
+        "legacy_label": "browscap-php-4-full",
+        "version": "4.1.0-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 71993,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54059,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 102128,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 228180,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "crossjoin-php-1",
+        "legacy_label": "crossjoin-1",
+        "version": "v1.0.6-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 71990,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54060,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 102127,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 228177,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "crossjoin-php-2",
+        "legacy_label": "crossjoin-2",
+        "version": "v2.0.5-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 71776,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54067,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 101705,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 227548,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "crossjoin-php-3",
+        "legacy_label": "crossjoin-3",
+        "version": "v3.0.5-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 71776,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54067,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 101705,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 227548,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "device-detector-node-js-0",
+        "legacy_label": "device-detector-node-js-0",
+        "version": "0.1.38",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 63203,
+          "scored": 87541
+        },
+        "platform": {
+          "correct": 48193,
+          "scored": 57973
+        },
+        "device": {
+          "correct": 91570,
+          "scored": 149432
+        },
+        "overall": {
+          "correct": 202966,
+          "scored": 294946
+        }
+      },
+      {
+        "parser": "donatj-php-0",
+        "legacy_label": "donatj-0",
+        "version": "v0.9.0",
+        "language": "PHP",
+        "browser": {
+          "correct": 52365,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 19322,
+          "scored": 29537
+        },
+        "device": {
+          "correct": 0,
+          "scored": 0
+        },
+        "overall": {
+          "correct": 71687,
+          "scored": 117066
+        }
+      },
+      {
+        "parser": "endorphin-php-3",
+        "legacy_label": "endorphin-3",
+        "version": "3.0.1",
+        "language": "PHP",
+        "browser": {
+          "correct": 38358,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 36046,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 32979,
+          "scored": 104316
+        },
+        "overall": {
+          "correct": 107383,
+          "scored": 249806
+        }
+      },
+      {
+        "parser": "jenssegers-agent-php-2",
+        "legacy_label": "jenssegers-agent-2",
+        "version": "v2.6.0",
+        "language": "PHP",
+        "browser": {
+          "correct": 41855,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 48871,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 58944,
+          "scored": 104316
+        },
+        "overall": {
+          "correct": 149670,
+          "scored": 249806
+        }
+      },
+      {
+        "parser": "php-get-browser",
+        "legacy_label": "php-get-browser",
+        "version": "7.2.4-6000029",
+        "language": "PHP",
+        "browser": {
+          "correct": 72123,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 54093,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 102109,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 228325,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "piwik-device-detector-php-3",
+        "legacy_label": "piwik-device-detector-3",
+        "version": "3.10.2",
+        "language": "PHP",
+        "browser": {
+          "correct": 64775,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 49654,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 119636,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 234065,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "sinergi-php-6",
+        "legacy_label": "sinergi-6",
+        "version": "6.1.2",
+        "language": "PHP",
+        "browser": {
+          "correct": 42353,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 46034,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 30924,
+          "scored": 74417
+        },
+        "overall": {
+          "correct": 119311,
+          "scored": 219907
+        }
+      },
+      {
+        "parser": "ua-parser-php-3",
+        "legacy_label": "ua-parser-php-3",
+        "version": "v3.5.0-ff9a4ef",
+        "language": "PHP",
+        "browser": {
+          "correct": 66453,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 29412,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 62414,
+          "scored": 89948
+        },
+        "overall": {
+          "correct": 158279,
+          "scored": 235438
+        }
+      },
+      {
+        "parser": "uaparser-js-0",
+        "legacy_label": "uaparser-js-0",
+        "version": "0.7.18",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 53226,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 45505,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 87067,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 185798,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "whichbrowser-js-0",
+        "legacy_label": "whichbrowser-js-0",
+        "version": "0.2.9",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 67142,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 53153,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 120824,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 241119,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "whichbrowser-php-2",
+        "legacy_label": "whichbrowser-php-2",
+        "version": "v2.0.32",
+        "language": "PHP",
+        "browser": {
+          "correct": 67140,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 53157,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 120860,
+          "scored": 149420
+        },
+        "overall": {
+          "correct": 241157,
+          "scored": 294910
+        }
+      },
+      {
+        "parser": "woothee-js-1",
+        "legacy_label": "woothee-js-1",
+        "version": "1.7.0",
+        "language": "JavaScript",
+        "browser": {
+          "correct": 41103,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 48388,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 18853,
+          "scored": 29899
+        },
+        "overall": {
+          "correct": 108344,
+          "scored": 175389
+        }
+      },
+      {
+        "parser": "woothee-php-1",
+        "legacy_label": "woothee-php-1",
+        "version": "v1.7.0",
+        "language": "PHP",
+        "browser": {
+          "correct": 41009,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 48463,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 18910,
+          "scored": 29899
+        },
+        "overall": {
+          "correct": 108382,
+          "scored": 175389
+        }
+      },
+      {
+        "parser": "zsxsoft-php-1",
+        "legacy_label": "zsxsoft-php-1",
+        "version": "1.4",
+        "language": "PHP",
+        "browser": {
+          "correct": 61496,
+          "scored": 87529
+        },
+        "platform": {
+          "correct": 46515,
+          "scored": 57961
+        },
+        "device": {
+          "correct": 39867,
+          "scored": 89948
+        },
+        "overall": {
+          "correct": 147878,
+          "scored": 235438
+        }
+      }
+    ]
+  },
+  "benchmarks": [
+    {
+      "id": "2018-vmware",
+      "label": "VMWare ESX Virtual Server",
+      "date": "2018-06-08",
+      "environment": "2.33 GHz Intel Xeon E5410, 4 GB RAM, magnetic RAID disk, PHP 7.0.22",
+      "file": "top-1000-201806.txt",
+      "iterations": 10,
+      "rows": [
+        {
+          "parser": "browscap-js-1",
+          "legacy_label": "browscap-js-1",
+          "language": "JavaScript",
+          "init_seconds": 0.066,
+          "parse_seconds": 58.705,
+          "extra_seconds": 0.406,
+          "memory_bytes": 113791468
+        },
+        {
+          "parser": "browscap-php-2",
+          "legacy_label": "browscap-php-2",
+          "language": "PHP",
+          "init_seconds": 1.03,
+          "parse_seconds": 72.901,
+          "extra_seconds": 0.225,
+          "memory_bytes": 148520305
+        },
+        {
+          "parser": "browscap-php-3-full",
+          "legacy_label": "browscap-php-3-full",
+          "language": "PHP",
+          "init_seconds": 0.043,
+          "parse_seconds": 53.877,
+          "extra_seconds": 0.166,
+          "memory_bytes": 4771021
+        },
+        {
+          "parser": "browscap-php-3-lite",
+          "legacy_label": "browscap-php-3-lite",
+          "language": "PHP",
+          "init_seconds": 0.032,
+          "parse_seconds": 2.07,
+          "extra_seconds": 0.13,
+          "memory_bytes": 1436549
+        },
+        {
+          "parser": "browscap-php-3-standard",
+          "legacy_label": "browscap-php-3-standard",
+          "language": "PHP",
+          "init_seconds": 0.036,
+          "parse_seconds": 20.131,
+          "extra_seconds": 0.139,
+          "memory_bytes": 2810184
+        },
+        {
+          "parser": "crossjoin-php-1",
+          "legacy_label": "crossjoin-1",
+          "language": "PHP",
+          "init_seconds": 0.019,
+          "parse_seconds": 48.111,
+          "extra_seconds": 0.149,
+          "memory_bytes": 890798
+        },
+        {
+          "parser": "crossjoin-php-2",
+          "legacy_label": "crossjoin-2",
+          "language": "PHP",
+          "init_seconds": 0.026,
+          "parse_seconds": 108.172,
+          "extra_seconds": 0.149,
+          "memory_bytes": 1090519
+        },
+        {
+          "parser": "crossjoin-php-3",
+          "legacy_label": "crossjoin-3",
+          "language": "PHP",
+          "init_seconds": 0.035,
+          "parse_seconds": 107.96,
+          "extra_seconds": 0.148,
+          "memory_bytes": 1059062
+        },
+        {
+          "parser": "php-get-browser",
+          "legacy_label": "php-get-browser",
+          "language": "PHP",
+          "init_seconds": 0.029,
+          "parse_seconds": 118.647,
+          "extra_seconds": 1.93,
+          "memory_bytes": 400589
+        },
+        {
+          "parser": "piwik-device-detector-php-3",
+          "legacy_label": "piwik-device-detector-3",
+          "language": "PHP",
+          "init_seconds": 0.518,
+          "parse_seconds": 10.882,
+          "extra_seconds": 0.164,
+          "memory_bytes": 3166700
+        },
+        {
+          "parser": "ua-parser-php-3",
+          "legacy_label": "ua-parser-php-3",
+          "language": "PHP",
+          "init_seconds": 0.027,
+          "parse_seconds": 3.584,
+          "extra_seconds": 0.149,
+          "memory_bytes": 1635779
+        },
+        {
+          "parser": "whichbrowser-php-2",
+          "legacy_label": "whichbrowser-2",
+          "language": "PHP",
+          "init_seconds": 0.039,
+          "parse_seconds": 4.478,
+          "extra_seconds": 0.157,
+          "memory_bytes": 17332961
+        },
+        {
+          "parser": "woothee-php-1",
+          "legacy_label": "woothee-php-1",
+          "language": "PHP",
+          "init_seconds": 0.029,
+          "parse_seconds": 0.079,
+          "extra_seconds": 0.127,
+          "memory_bytes": 841964
+        },
+        {
+          "parser": "zsxsoft-php-1",
+          "legacy_label": "zsxsoft-php-1",
+          "language": "PHP",
+          "init_seconds": 0.012,
+          "parse_seconds": 1.418,
+          "extra_seconds": 0.132,
+          "memory_bytes": 1006008
+        },
+        {
+          "parser": "donatj-php-0",
+          "legacy_label": "donatj-0",
+          "language": "PHP",
+          "init_seconds": 0.003,
+          "parse_seconds": 0.205,
+          "extra_seconds": 0.13,
+          "memory_bytes": 525476
+        },
+        {
+          "parser": "endorphin-php-3",
+          "legacy_label": "endorphin-3",
+          "language": "PHP",
+          "init_seconds": 0.017,
+          "parse_seconds": 1.201,
+          "extra_seconds": 0.131,
+          "memory_bytes": 565156
+        },
+        {
+          "parser": "jenssegers-agent-php-2",
+          "legacy_label": "jenssegers-agent-2",
+          "language": "PHP",
+          "init_seconds": 0.012,
+          "parse_seconds": 43.464,
+          "extra_seconds": 0.133,
+          "memory_bytes": 816650
+        },
+        {
+          "parser": "sinergi-php-6",
+          "legacy_label": "sinergi-6",
+          "language": "PHP",
+          "init_seconds": 0.007,
+          "parse_seconds": 0.02,
+          "extra_seconds": 0.122,
+          "memory_bytes": 521380
+        },
+        {
+          "parser": "uaparser-js-0",
+          "legacy_label": "uaparser-js-0",
+          "language": "JavaScript",
+          "init_seconds": 0.025,
+          "parse_seconds": 0.097,
+          "extra_seconds": 0.276,
+          "memory_bytes": 6113198
+        }
+      ]
+    },
+    {
+      "id": "2018-macbook",
+      "label": "MacBook Pro",
+      "date": "2018-06-10",
+      "environment": "2.9 GHz Intel Core i7, 16 GB RAM, SSD, PHP 7.2.4",
+      "file": "top-1000-201806.txt",
+      "iterations": 10,
+      "rows": [
+        {
+          "parser": "3rd-eden-useragent-js-2",
+          "legacy_label": "3rd-eden-useragent-js-2",
+          "language": "JavaScript",
+          "init_seconds": 0.157,
+          "parse_seconds": 0.228,
+          "extra_seconds": 0.4,
+          "memory_bytes": 16798188
+        },
+        {
+          "parser": "browscap-js-1",
+          "legacy_label": "browscap-js-1",
+          "language": "JavaScript",
+          "init_seconds": 0.024,
+          "parse_seconds": 35.534,
+          "extra_seconds": 0.127,
+          "memory_bytes": 64560824
+        },
+        {
+          "parser": "browscap-js-2",
+          "legacy_label": "browscap-js-2",
+          "language": "JavaScript",
+          "init_seconds": 0.029,
+          "parse_seconds": 36.626,
+          "extra_seconds": 0.122,
+          "memory_bytes": 62610473
+        },
+        {
+          "parser": "browscap-php-2",
+          "legacy_label": "browscap-php-2",
+          "language": "PHP",
+          "init_seconds": 0.686,
+          "parse_seconds": 6.907,
+          "extra_seconds": 0.083,
+          "memory_bytes": 152452465
+        },
+        {
+          "parser": "browscap-php-3-full",
+          "legacy_label": "browscap-php-3-full",
+          "language": "PHP",
+          "init_seconds": 0.012,
+          "parse_seconds": 8.288,
+          "extra_seconds": 0.072,
+          "memory_bytes": 4875878
+        },
+        {
+          "parser": "browscap-php-3-lite",
+          "legacy_label": "browscap-php-3-lite",
+          "language": "PHP",
+          "init_seconds": 0.012,
+          "parse_seconds": 0.474,
+          "extra_seconds": 0.054,
+          "memory_bytes": 1289748
+        },
+        {
+          "parser": "browscap-php-3-standard",
+          "legacy_label": "browscap-php-3-standard",
+          "language": "PHP",
+          "init_seconds": 0.011,
+          "parse_seconds": 3.52,
+          "extra_seconds": 0.062,
+          "memory_bytes": 2799698
+        },
+        {
+          "parser": "browscap-php-4-full",
+          "legacy_label": "browscap-php-4-full",
+          "language": "PHP",
+          "init_seconds": 0.026,
+          "parse_seconds": 14.444,
+          "extra_seconds": 0.095,
+          "memory_bytes": 4865393
+        },
+        {
+          "parser": "crossjoin-php-1",
+          "legacy_label": "crossjoin-1",
+          "language": "PHP",
+          "init_seconds": 0.008,
+          "parse_seconds": 9.096,
+          "extra_seconds": 0.087,
+          "memory_bytes": 766740
+        },
+        {
+          "parser": "crossjoin-php-2",
+          "legacy_label": "crossjoin-2",
+          "language": "PHP",
+          "init_seconds": 0.013,
+          "parse_seconds": 28.353,
+          "extra_seconds": 0.06,
+          "memory_bytes": 1048044
+        },
+        {
+          "parser": "crossjoin-php-3",
+          "legacy_label": "crossjoin-3",
+          "language": "PHP",
+          "init_seconds": 0.016,
+          "parse_seconds": 29.778,
+          "extra_seconds": 0.07,
+          "memory_bytes": 1026458
+        },
+        {
+          "parser": "donatj-php-0",
+          "legacy_label": "donatj-0",
+          "language": "PHP",
+          "init_seconds": 0.002,
+          "parse_seconds": 0.01,
+          "extra_seconds": 0.051,
+          "memory_bytes": 547348
+        },
+        {
+          "parser": "endorphin-php-3",
+          "legacy_label": "endorphin-3",
+          "language": "PHP",
+          "init_seconds": 0.006,
+          "parse_seconds": 0.326,
+          "extra_seconds": 0.051,
+          "memory_bytes": 570655
+        },
+        {
+          "parser": "jenssegers-agent-php-2",
+          "legacy_label": "jenssegers-agent-2",
+          "language": "PHP",
+          "init_seconds": 0.014,
+          "parse_seconds": 0.892,
+          "extra_seconds": 0.052,
+          "memory_bytes": 892621
+        },
+        {
+          "parser": "php-get-browser",
+          "legacy_label": "php-get-browser",
+          "language": "PHP",
+          "init_seconds": 0.005,
+          "parse_seconds": 108.675,
+          "extra_seconds": 1.638,
+          "memory_bytes": 438579
+        },
+        {
+          "parser": "piwik-device-detector-php-3",
+          "legacy_label": "piwik-device-detector-3",
+          "language": "PHP",
+          "init_seconds": 0.08,
+          "parse_seconds": 0.892,
+          "extra_seconds": 0.057,
+          "memory_bytes": 3470787
+        },
+        {
+          "parser": "sinergi-php-6",
+          "legacy_label": "sinergi-6",
+          "language": "PHP",
+          "init_seconds": 0.002,
+          "parse_seconds": 0.001,
+          "extra_seconds": 0.049,
+          "memory_bytes": 542085
+        },
+        {
+          "parser": "ua-parser-php-3",
+          "legacy_label": "ua-parser-php-3",
+          "language": "PHP",
+          "init_seconds": 0.027,
+          "parse_seconds": 0.388,
+          "extra_seconds": 0.051,
+          "memory_bytes": 1730150
+        },
+        {
+          "parser": "uaparser-js-0",
+          "legacy_label": "uaparser-js-0",
+          "language": "JavaScript",
+          "init_seconds": 0.011,
+          "parse_seconds": 0.042,
+          "extra_seconds": 0.1,
+          "memory_bytes": 8011121
+        },
+        {
+          "parser": "whichbrowser-js-0",
+          "legacy_label": "whichbrowser-js-0",
+          "language": "JavaScript",
+          "init_seconds": 0.233,
+          "parse_seconds": 0.567,
+          "extra_seconds": 0.1,
+          "memory_bytes": 31520195
+        },
+        {
+          "parser": "whichbrowser-php-2",
+          "legacy_label": "whichbrowser-php-2",
+          "language": "PHP",
+          "init_seconds": 0.025,
+          "parse_seconds": 0.403,
+          "extra_seconds": 0.057,
+          "memory_bytes": 18549309
+        },
+        {
+          "parser": "woothee-js-1",
+          "legacy_label": "woothee-js-1",
+          "language": "JavaScript",
+          "init_seconds": 0.007,
+          "parse_seconds": 0.009,
+          "extra_seconds": 0.092,
+          "memory_bytes": 6574572
+        },
+        {
+          "parser": "woothee-php-1",
+          "legacy_label": "woothee-php-1",
+          "language": "PHP",
+          "init_seconds": 0.008,
+          "parse_seconds": 0.007,
+          "extra_seconds": 0.05,
+          "memory_bytes": 823890
+        },
+        {
+          "parser": "zsxsoft-php-1",
+          "legacy_label": "zsxsoft-php-1",
+          "language": "PHP",
+          "init_seconds": 0.005,
+          "parse_seconds": 0.066,
+          "extra_seconds": 0.051,
+          "memory_bytes": 993700
+        }
+      ]
+    }
+  ]
+}

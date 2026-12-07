@@ -16,6 +16,20 @@ foreach ($files as $file) {
     }
 }
 
+$realWorld = json_decode(
+    file_get_contents(__DIR__ . '/../real-world-2026.json'),
+    true,
+    512,
+    \JSON_THROW_ON_ERROR
+);
+foreach ($realWorld['cases'] as $case) {
+    $agent = $case['ua'];
+    if (isset($tests[$agent])) {
+        throw new RuntimeException('Duplicate curated user agent: ' . $agent);
+    }
+    $tests[$agent] = $case['expected'];
+}
+
 echo json_encode(
     ['tests' => $tests],
     \JSON_THROW_ON_ERROR | \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE

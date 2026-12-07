@@ -1,9 +1,14 @@
+function secondsSince(start) {
+    const elapsed = process.hrtime(start);
+    return elapsed[0] + elapsed[1] / 1000000000;
+}
+
 const initStart = process.hrtime();
 const DeviceDetector = require('device-detector-js');
 const detector = new DeviceDetector({ skipBotDetection: true, cache: false });
 // Trigger a parse to force cache loading
 detector.parse('Test String');
-const initTime = process.hrtime(initStart)[1] / 1000000000;
+const initTime = secondsSince(initStart);
 
 const package = require(require('path').dirname(
     require.resolve('device-detector-js')
@@ -63,7 +68,7 @@ lineReader.on('line', function(line) {
             }
         };
     }
-    const end = process.hrtime(start)[1] / 1000000000;
+    const end = secondsSince(start);
 
     output.parse_time += end;
 
