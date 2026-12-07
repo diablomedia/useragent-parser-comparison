@@ -731,3 +731,15 @@ footer p {
         margin-top: 10px;
     }
 }
+
+.table-action {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    padding: 0;
+    text-align: left;
+    text-transform: inherit;
+}

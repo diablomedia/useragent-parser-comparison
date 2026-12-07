@@ -25,7 +25,11 @@ jobs:
       - run: composer psalm
       - run: composer php-cs-fixer-check
       - run: python3 -m unittest discover -s scripts/tests
-      - run: node --check site/app.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: yarn install --frozen-lockfile
+      - run: node --test site/build.test.cjs
 
   compare:
     runs-on: ubuntu-latest
