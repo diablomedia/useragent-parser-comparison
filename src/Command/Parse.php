@@ -55,16 +55,13 @@ final class Parse extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** @var string $filename */
         $filename  = $input->getArgument('file');
         $normalize = $input->getOption('normalize');
         $csv       = $input->getOption('csv');
 
-        /** @var string|null $name */
         $name     = $input->getArgument('run');
         $noOutput = $input->getOption('no-output');
 
-        /** @var string|null $csvFile */
         $csvFile = $input->getOption('csv-file');
 
         if ($csvFile !== null && $csvFile !== '') {

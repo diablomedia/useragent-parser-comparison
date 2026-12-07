@@ -80,12 +80,11 @@ final class Analyze extends Command
     {
         $this->input       = $input;
         $this->output      = $output;
-        $this->summaryOnly = (bool) $input->getOption('summary-only') || !$input->isInteractive();
+        $this->summaryOnly = $input->getOption('summary-only') || !$input->isInteractive();
         $this->comparison  = [];
         $this->agents      = [];
         $this->failures    = [];
 
-        /** @var string|null $run */
         $run = $input->getArgument('run');
 
         if ($run === null || $run === '') {
@@ -113,10 +112,20 @@ final class Analyze extends Command
             }
 
             try {
-                $this->options = json_decode($contents, true);
+                $options = json_decode($contents, true);
             } catch (\Exception $e) {
-                $output->writeln('<error>An error occured while parsing metadata for run ' . $run . '</error>');
+                $output->writeln('<error>An error occurred while parsing metadata for run ' . $run . '</error>');
+
+                return 3;
             }
+
+            if (!is_array($options)) {
+                $output->writeln('<error>Error in options file for this test run</error>');
+
+                return 3;
+            }
+
+            $this->options = $options;
         } else {
             $output->writeln('<error>No options file found for this test run</error>');
 
@@ -125,12 +134,11 @@ final class Analyze extends Command
 
         $output->writeln('<info>Analyzing data from test run: ' . $run . '</info>');
 
+        $file = $this->options['file'] ?? null;
         if (!empty($this->options['tests'])) {
             $tests = $this->options['tests'];
-        } elseif (!empty($this->options['file'])) {
-            $tests = [
-                $this->options['file'] => [],
-            ];
+        } elseif (is_string($file) && !in_array($file, ['', '0'], true)) {
+            $tests                  = [$file => []];
             $this->options['tests'] = $tests;
         } else {
             $output->writeln('<error>Error in options file for this test run</error>');
@@ -712,18 +720,15 @@ final class Analyze extends Command
                         $justAgentsQuestion = 'Show Full Diff';
                     }
 
-                    $questions = ['Change Test Suite', 'Change Parser', $justAgentsQuestion, 'Back to Main Menu'];
-
-                    if (count($this->options['tests']) <= 1) {
-                        unset($questions[array_search('Change Test Suite', $questions)]);
+                    $questions = [];
+                    if (count($this->options['tests']) > 1) {
+                        $questions[] = 'Change Test Suite';
                     }
-
-                    if (count($this->options['parsers']) <= 1) {
-                        unset($questions[array_search('Change Parser', $questions)]);
+                    if (count($this->options['parsers']) > 1) {
+                        $questions[] = 'Change Parser';
                     }
-
-                    // Re-index
-                    $questions = array_values($questions);
+                    $questions[] = $justAgentsQuestion;
+                    $questions[] = 'Back to Main Menu';
 
                     $question = new ChoiceQuestion(
                         'What would you like to do?',
@@ -765,24 +770,15 @@ final class Analyze extends Command
                         $justFailureQuestion = 'Show All';
                     }
 
-                    $questions = [
-                        'Export User Agents',
-                        'Change Section',
-                        'Change Property',
-                        'Change Test Suite',
-                        $justFailureQuestion,
-                        'Back to Main Menu',
-                    ];
-
-                    if (count($this->options['tests']) <= 1) {
-                        unset($questions[array_search('Change Test Suite', $questions)]);
+                    $questions = ['Export User Agents', 'Change Section'];
+                    if ($section === 'device') {
+                        $questions[] = 'Change Property';
                     }
-
-                    if ($section === 'browser' || $section === 'platform') {
-                        unset($questions[array_search('Change Property', $questions)]);
+                    if (count($this->options['tests']) > 1) {
+                        $questions[] = 'Change Test Suite';
                     }
-
-                    $questions = array_values($questions);
+                    $questions[] = $justFailureQuestion;
+                    $questions[] = 'Back to Main Menu';
 
                     $question = new ChoiceQuestion(
                         'What would you like to do?',
@@ -915,7 +911,8 @@ final class Analyze extends Command
                     continue;
                 }
 
-                $max = 0;
+                $expectedCount = $compareRow['expected']['count'];
+                $max           = 0;
                 foreach ($compareRow as $child) {
                     if (count($child) > $max) {
                         $max = count($child);
@@ -941,7 +938,7 @@ final class Analyze extends Command
                     foreach ($parsers as $parser) {
                         if ($parser === 'expected') {
                             if ($i === 0) {
-                                $row[] = ($expected === '' ? '[no value]' : $expected) . ' <comment>(' . $compareRow['expected']['count'] . ')</comment>';
+                                $row[] = ($expected === '' ? '[no value]' : $expected) . ' <comment>(' . $expectedCount . ')</comment>';
                             } else {
                                 $row[] = ' ';
                             }

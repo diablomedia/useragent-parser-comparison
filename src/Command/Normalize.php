@@ -37,7 +37,6 @@ final class Normalize extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** @var string|null $run */
         $run = $input->getArgument('run');
 
         if ($run === null || $run === '') {

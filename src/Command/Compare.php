@@ -41,11 +41,11 @@ final class Compare extends Command
             throw new \Exception('Could not retrieve Symfony Application, aborting');
         }
 
-        if (empty($name)) {
+        if (in_array($name, [null, '', '0'], true)) {
             $name = date('YmdHis');
         }
 
-        if ($file) {
+        if (!in_array($file, [null, '', '0'], true)) {
             $command   = $application->find('parse');
             $arguments = [
                 'command'     => 'parse',
