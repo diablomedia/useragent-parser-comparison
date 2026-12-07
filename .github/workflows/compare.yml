@@ -5,16 +5,26 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   quality:
+    name: quality (${{ matrix.php }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ['8.2', '8.4']
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, dom, simplexml
@@ -25,21 +35,24 @@ jobs:
       - run: composer psalm
       - run: composer php-cs-fixer-check
       - run: python3 -m unittest discover -s scripts/tests
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - run: yarn install --frozen-lockfile
       - run: node --test site/build.test.cjs
 
   compare:
+    name: compare (${{ matrix.php }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         php: ['8.2', '8.4']
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, dom, simplexml
@@ -61,16 +74,19 @@ jobs:
           php -r '$report = json_decode(file_get_contents("data/test-runs/ci-duplicate-coverage/summary.json"), true, 512, JSON_THROW_ON_ERROR); $suite = $report["suites"]["ua-list-100-sample01.txt"]; if ($suite["expected_agents"] !== 24 || $suite["expected_occurrences"] !== 100 || (float) $suite["parsers"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0 || (float) $report["totals"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0) { fwrite(STDERR, "Repeated-agent coverage regression\n"); exit(1); }'
 
   native-adapters:
+    name: native-adapters
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           coverage: none
           tools: composer:v2
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: parsers/ua-parser-go-0/go.mod
       - run: |

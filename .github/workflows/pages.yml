@@ -25,10 +25,12 @@ jobs:
       matrix:
         suite: [curated, browscap, donatj, endorphin-3, endorphin-4, matomo, sinergi, ua-parser, uaparserjs, whichbrowser, woothee, zsxsoft]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Check out pinned Browscap accuracy fixtures
         if: matrix.suite == 'browscap'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: diablomedia/browscap
           ref: bdb6f8af278b313c4fe32b690039d826f047d18f
@@ -36,13 +38,13 @@ jobs:
           persist-credentials: false
       - name: Check out pinned UA Parser accuracy fixtures
         if: matrix.suite == 'ua-parser'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: ua-parser/uap-core
           ref: 286809e09706ea891b9434ed875574d65e0ff6b7
           path: uap-core-fixtures
           persist-credentials: false
-      - uses: ./.github/actions/prepare-pages-parsers
+      - uses: $/.github/actions/prepare-pages-parsers
       - name: Prepare suite dependencies
         env:
           SUITE: ${{ matrix.suite }}
@@ -63,7 +65,7 @@ jobs:
           UAP_CORE_FIXTURES: ${{ github.workspace }}/uap-core-fixtures
         run: php bin/console compare --suites="$SUITE" --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
       - name: Upload suite results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: accuracy-${{ matrix.suite }}
           path: |
@@ -80,11 +82,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/prepare-pages-parsers
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/prepare-pages-parsers
       - name: Measure wall time, CPU, and memory
         run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benchmark
           path: ${{ runner.temp }}/benchmark.json
@@ -93,33 +97,36 @@ jobs:
           overwrite: true
 
   publish:
+    name: publish
     needs: [accuracy, benchmark]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write
-      pages: write
-      id-token: write
+      contents: write # Push the pages-data history branch.
+      pages: write # Publish the GitHub Pages artifact.
+      id-token: write # Authenticate the GitHub Pages deployment.
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Install dashboard build dependencies
         run: yarn install --frozen-lockfile
       - name: Download accuracy results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: accuracy-*
           path: ${{ runner.temp }}/accuracy
       - name: Download performance results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: benchmark
           path: ${{ runner.temp }}
@@ -158,10 +165,16 @@ jobs:
           if ! git -C "$RUNNER_TEMP/pages-data" diff --cached --quiet; then
             git -C "$RUNNER_TEMP/pages-data" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update parser comparison for ${GITHUB_SHA:0:12}"
           fi
-          git -C "$RUNNER_TEMP/pages-data" push origin HEAD:pages-data
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - name: Push run history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C "$RUNNER_TEMP/pages-data" \
+            -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push origin HEAD:pages-data
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: dist
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
