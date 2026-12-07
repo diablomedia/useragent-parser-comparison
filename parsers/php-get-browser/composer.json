@@ -1,5 +1,5 @@
 {
     "require": {
-        "mimmi20/json-class": "~2.0.1"
+        "mimmi20/json-class": "~4.0.1"
     }
 }
