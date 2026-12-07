@@ -115,7 +115,7 @@
 </script>
 
 <section class="table-wrap" id="parser-table" aria-label="Parser results">
-    <table>
+    <table class:accuracy-table={view === 'accuracy'}>
         <thead>
             <tr>
                 {#each columns as [key, title]}
@@ -143,29 +143,36 @@
             </tr>
         </thead>
         <tbody>
-            {#each rows as row (row.id)}
-                <tr data-parser={row.id} onclick={() => select(row.id)}>
+            {#each rows as row, position (row.id)}
+                <tr
+                    data-parser={row.id}
+                    class:selected={selectedParser === row.id}
+                    onclick={() => select(row.id)}
+                >
                     <td>
-                        <button
-                            class="table-action"
-                            type="button"
-                            aria-expanded={selectedParser === row.id}
-                            onclick={(event) => {
-                                event.stopPropagation();
-                                select(row.id);
-                            }}
-                        >
-                            <span class="parser-name"
-                                >{row.name}{#if row.latest}<span class="badge"
-                                        >LATEST</span
-                                    >{/if}</span
+                        <div class="parser-entry">
+                            <span class="parser-rank" aria-hidden="true"
+                                >{position + 1}</span
                             >
-                            <span class="parser-id">{row.id}</span>
-                        </button>
+                            <button
+                                class="table-action"
+                                type="button"
+                                aria-expanded={selectedParser === row.id}
+                                onclick={(event) => {
+                                    event.stopPropagation();
+                                    select(row.id);
+                                }}
+                            >
+                                <span class="parser-name">{row.name}</span>
+                                <span class="parser-id"
+                                    >{row.id} · {row.language}</span
+                                >
+                            </button>
+                        </div>
                     </td>
                     {#each columns.slice(1) as [key]}
                         {@const cell = formatCell(key, row)}
-                        <td>
+                        <td class="metric-{key}">
                             {#if cell.change}
                                 <span class="delta {cell.change.style}"
                                     >{cell.change.text}</span
@@ -175,6 +182,12 @@
                                 {#if cell.detail}<span class="sub"
                                         >{cell.detail}</span
                                     >{/if}
+                            {/if}
+                            {#if key === 'overall' && row.overall != null}
+                                <div class="score-track" aria-hidden="true">
+                                    <span style:width={row.overall + '%'}
+                                    ></span>
+                                </div>
                             {/if}
                         </td>
                     {/each}

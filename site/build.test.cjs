@@ -38,7 +38,10 @@ test('render the accuracy table and include the same data for hydration', () => 
         const table = page.match(/<tbody>(.*?)<\/tbody>/s)[1];
         assert.match(table, /Browser &lt;\/script> &amp; parser/);
         assert.match(table, /100\.0%/);
-        assert.match(page, /<option value="Rust">Rust<\/option>/);
+        assert.match(page, /aria-labelledby="language-label"/);
+        assert.match(page, /Most accurate/);
+        assert.match(page, /src=".\/assets\/diablo-media.svg"/);
+        assert.ok(readFileSync(join(output, 'assets/diablo-media.svg')).length);
 
         const json = page.match(
             /<script id="dashboard-data" type="application\/json">(.*?)<\/script>/s
