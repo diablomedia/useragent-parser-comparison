@@ -1228,6 +1228,26 @@ function populateRuns() {
     $('run').innerHTML = [...current, ...archive].join('');
 }
 
+function populateLanguages() {
+    const languages = [
+        ...new Set(
+            Object.values(state.data.metadata || {})
+                .map(parser => parser.language)
+                .filter(Boolean)
+        )
+    ].sort((first, second) => first.localeCompare(second));
+    $('language').innerHTML =
+        '<option value="all">All languages</option>' +
+        languages
+            .map(
+                language =>
+                    `<option value="${escapeHtml(language)}">${escapeHtml(
+                        language
+                    )}</option>`
+            )
+            .join('');
+}
+
 async function start() {
     try {
         const response = await fetch('data.json', { cache: 'no-store' });
@@ -1235,6 +1255,7 @@ async function start() {
         state.data = await response.json();
         if (!state.data.runs.length) throw new Error('No current runs');
         populateRuns();
+        populateLanguages();
         const datasetOptions =
             '<option value="">Choose a dataset…</option>' +
             (state.data.datasets || [])
