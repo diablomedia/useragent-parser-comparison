@@ -1,11 +1,9 @@
 <script>
     import { metadata, fieldScore } from './model.js';
-    export let data;
-    export let record;
-    export let parser = '';
+    let { data, record, parser = '' } = $props();
 
     const sections = ['browser', 'platform', 'device'];
-    $: rows = [
+    const rows = $derived([
         ['Expected', record.expected, null],
         ...(parser
             ? [[parser, record.parsers[parser]]]
@@ -15,7 +13,7 @@
             result,
             fieldScore(record.expected, result),
         ]),
-    ];
+    ]);
 </script>
 
 <div class="agent-result" aria-live="polite">

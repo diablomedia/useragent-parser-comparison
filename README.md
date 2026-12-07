@@ -20,7 +20,7 @@ The benchmark uses `files/top-1000-202611.txt` and measures three fresh processe
 
 The [Pages publishing workflow](.github/workflows/pages.yml) runs each accuracy suite on a separate GitHub Actions runner. The benchmark runs alongside them on its own runner. The site build waits for all results before deploying. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
 
-The Pages build uses Svelte 3 to render the initial Accuracy table into static HTML. The browser hydrates it with the same data for filters, sorting, and the other views. Suite indexes and individual agent results load on demand.
+The Pages build uses Svelte 5 to render the initial Accuracy table into static HTML. The browser hydrates it with the same data for filters, sorting, and the other views. Suite indexes and individual agent results load on demand.
 
 For a local build, install the frontend dependencies with `yarn install --frozen-lockfile` before running `scripts/build_pages.py`. To rebuild just the frontend from an existing `dist/data.json`, run `node site/build.cjs dist`, then serve the generated directory with `python3 -m http.server --directory dist`.
 

@@ -9,14 +9,16 @@
         delta,
     } from './model.js';
 
-    export let rows;
-    export let view;
-    export let archive;
-    export let sort;
-    export let direction;
-    export let sortBy;
-    export let select;
-    export let selectedParser;
+    let {
+        rows,
+        view,
+        archive,
+        sort,
+        direction,
+        sortBy,
+        select,
+        selectedParser,
+    } = $props();
 
     const accuracyColumns = [
         ['version', 'Version'],
@@ -46,14 +48,14 @@
         ['wallDelta', 'Wall change'],
         ['rssDelta', 'Memory change'],
     ];
-    $: columns = [
+    const columns = $derived([
         ['parser', 'Parser'],
         ...(view === 'accuracy'
             ? accuracyColumns
             : archive
-            ? archiveColumns
-            : benchmarkColumns),
-    ];
+              ? archiveColumns
+              : benchmarkColumns),
+    ]);
 
     function formatCell(key, row) {
         switch (key) {
@@ -128,7 +130,7 @@
                         <button
                             class="table-action"
                             type="button"
-                            on:click={() => sortBy(key)}
+                            onclick={() => sortBy(key)}
                         >
                             {title}{sort === key
                                 ? direction === 1
@@ -142,13 +144,16 @@
         </thead>
         <tbody>
             {#each rows as row (row.id)}
-                <tr data-parser={row.id} on:click={() => select(row.id)}>
+                <tr data-parser={row.id} onclick={() => select(row.id)}>
                     <td>
                         <button
                             class="table-action"
                             type="button"
                             aria-expanded={selectedParser === row.id}
-                            on:click|stopPropagation={() => select(row.id)}
+                            onclick={(event) => {
+                                event.stopPropagation();
+                                select(row.id);
+                            }}
                         >
                             <span class="parser-name"
                                 >{row.name}{#if row.latest}<span class="badge"

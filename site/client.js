@@ -1,8 +1,8 @@
+import { hydrate } from 'svelte';
 import App from './App.svelte';
 
-new App({
+hydrate(App, {
     target: document.getElementById('dashboard'),
-    hydrate: true,
     props: {
         data: JSON.parse(document.getElementById('dashboard-data').textContent)
     }

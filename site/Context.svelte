@@ -5,20 +5,18 @@
         hasComparableBenchmark,
     } from './model.js';
 
-    export let selected;
-    export let view;
-    export let datasetId;
-    export let datasets;
-    export let count;
+    let { selected, view, datasetId, datasets, count } = $props();
 
-    $: suite = selected.run?.accuracy.datasets?.[datasetId]
-        ? datasetId
-        : 'curated';
-    $: dataset =
-        selected.run?.accuracy.datasets?.[suite] || selected.run?.accuracy;
-    $: label =
-        datasets.find((item) => item.id === suite)?.label || 'Curated · all';
-    $: benchmark = selected.run?.benchmark;
+    const suite = $derived(
+        selected.run?.accuracy.datasets?.[datasetId] ? datasetId : 'curated'
+    );
+    const dataset = $derived(
+        selected.run?.accuracy.datasets?.[suite] || selected.run?.accuracy
+    );
+    const label = $derived(
+        datasets.find((item) => item.id === suite)?.label || 'Curated · all'
+    );
+    const benchmark = $derived(selected.run?.benchmark);
 </script>
 
 <section class="context" aria-live="polite">

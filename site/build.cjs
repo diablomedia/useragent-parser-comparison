@@ -15,7 +15,6 @@ function svelte(generate) {
                 const compiled = compile(source, {
                     filename: path,
                     generate,
-                    hydratable: true,
                 });
                 return {
                     contents: compiled.js.code,
@@ -53,13 +52,13 @@ async function main(output) {
         readFile(join(output, 'data.json'), 'utf8'),
         readFile(join(site, 'index.html'), 'utf8'),
         readFile(join(site, 'style.css'), 'utf8'),
-        bundle('App.svelte', 'ssr', 'node', 'esm'),
-        bundle('client.js', 'dom', 'browser', 'esm'),
+        bundle('server.js', 'server', 'node', 'esm'),
+        bundle('client.js', 'client', 'browser', 'esm'),
     ]);
-    const { default: App } = await import(
+    const { renderDashboard } = await import(
         `data:text/javascript;base64,${Buffer.from(server).toString('base64')}`
     );
-    const { html } = App.render({ data: JSON.parse(data) });
+    const html = renderDashboard(JSON.parse(data));
     const stylesheet = assetName('style', 'css', css);
     const bundleName = assetName('dashboard', 'js', client);
     // The HTML parser treats a script end tag as markup even in JSON scripts.

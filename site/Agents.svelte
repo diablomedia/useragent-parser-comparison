@@ -1,103 +1,123 @@
 <script>
-    import { onMount } from 'svelte';
+    import { untrack } from 'svelte';
     import AgentResult from './AgentResult.svelte';
     import { expectedName, metadata, number, unpackFields } from './model.js';
 
-    export let data;
-    export let resources;
-    export let datasetId;
-    export let setDataset;
-    export let inspector = false;
-    export let parser = '';
+    let {
+        data,
+        resources,
+        datasetId,
+        setDataset,
+        inspector = false,
+        parser = $bindable(''),
+    } = $props();
 
-    const datasets = data.datasets || [];
+    const datasets = $derived(data.datasets || []);
     const statuses = ['Exact', 'Different', 'Partial', 'No data', 'Unscored'];
     const statusOptions = [1, 2, 3, 0, 4, -1];
     const sections = ['browser', 'platform', 'device'];
     const pageSize = 15;
-    let ready = false;
-    let status = 1;
-    let field = '';
-    let search = '';
-    let page = 0;
-    let selected = null;
-    let index;
-    let verdicts;
-    let indexError = '';
-    let verdictError = '';
-    let indexRequest = 0;
-    let verdictRequest = 0;
-
-    onMount(() => {
-        ready = true;
-        return () => {
-            indexRequest++;
-            verdictRequest++;
-        };
-    });
-
-    $: dataset = datasets.find((item) => item.id === datasetId);
-    $: if (ready) loadIndex(dataset);
-    $: parserOptions = (index?.parsers || [])
-        .map((id) => ({ id, name: metadata(data, id).name }))
-        .sort((first, second) => first.name.localeCompare(second.name));
-    $: if (
-        parserOptions.length &&
-        !parserOptions.some((option) => option.id === parser)
-    ) {
-        parser = index.parsers.includes('browscap-php-diablomedia')
-            ? 'browscap-php-diablomedia'
-            : parserOptions[0].id;
-    }
-    $: if (inspector && ready) loadVerdicts(dataset, index, parser);
-    $: counts = countResults(verdicts);
-    $: matches = filterAgents(
-        index,
-        inspector,
-        verdicts,
-        status,
-        field,
-        search
+    let status = $state(1);
+    let field = $state('');
+    let search = $state('');
+    let page = $state(0);
+    let selected = $state(null);
+    let loadedIndex = $state.raw(null);
+    let loadedVerdicts = $state.raw(null);
+    let indexError = $state('');
+    let verdictError = $state('');
+    const dataset = $derived(datasets.find((item) => item.id === datasetId));
+    const index = $derived(
+        loadedIndex?.suite === datasetId ? loadedIndex : null
     );
-    $: pages = Math.max(1, Math.ceil(matches.length / pageSize));
-    $: visible = matches.slice(page * pageSize, (page + 1) * pageSize);
+    const verdicts = $derived(
+        loadedVerdicts &&
+            loadedVerdicts.index === index &&
+            loadedVerdicts.parser === parser
+            ? loadedVerdicts.rows
+            : null
+    );
+    const parserOptions = $derived(
+        (index?.parsers || [])
+            .map((id) => ({ id, name: metadata(data, id).name }))
+            .sort((first, second) => first.name.localeCompare(second.name))
+    );
 
-    async function loadIndex(currentDataset) {
-        const request = ++indexRequest;
-        index = null;
+    $effect(() => {
+        const currentDataset = dataset;
+        const currentResources = resources;
+        let active = true;
+        loadedIndex = null;
         indexError = '';
         field = '';
         search = '';
         resetPage();
-        if (!currentDataset) return;
-        try {
-            const result = await resources.index(currentDataset);
-            if (request === indexRequest) index = result;
-        } catch (error) {
-            if (request === indexRequest)
-                indexError = `Could not load dataset: ${error.message}`;
+        if (currentDataset) {
+            currentResources.index(currentDataset).then(
+                (result) => {
+                    if (active) loadedIndex = result;
+                },
+                (error) => {
+                    if (active)
+                        indexError = `Could not load dataset: ${error.message}`;
+                }
+            );
         }
-    }
+        return () => {
+            active = false;
+        };
+    });
 
-    async function loadVerdicts(currentDataset, currentIndex, currentParser) {
-        const request = ++verdictRequest;
-        verdicts = null;
+    $effect(() => {
+        if (!inspector || !parserOptions.length) return;
+        const selectedParser = untrack(() => parser);
+        if (!parserOptions.some((option) => option.id === selectedParser)) {
+            parser = index.parsers.includes('browscap-php-diablomedia')
+                ? 'browscap-php-diablomedia'
+                : parserOptions[0].id;
+        }
+    });
+
+    $effect(() => {
+        if (!inspector) return;
+        const currentIndex = index;
+        const currentParser = parser;
+        const currentDataset = dataset;
+        const currentResources = resources;
+        let active = true;
+        loadedVerdicts = null;
         verdictError = '';
         resetPage();
-        if (!currentIndex || !currentIndex.parsers.includes(currentParser))
-            return;
-        try {
-            const result = await resources.verdicts(
-                currentDataset,
-                currentIndex,
-                currentParser
-            );
-            if (request === verdictRequest) verdicts = result;
-        } catch (error) {
-            if (request === verdictRequest)
-                verdictError = `Could not load parser index: ${error.message}`;
+        if (currentIndex && currentIndex.parsers.includes(currentParser)) {
+            currentResources
+                .verdicts(currentDataset, currentIndex, currentParser)
+                .then(
+                    (rows) => {
+                        if (active)
+                            loadedVerdicts = {
+                                index: currentIndex,
+                                parser: currentParser,
+                                rows,
+                            };
+                    },
+                    (error) => {
+                        if (active)
+                            verdictError = `Could not load parser index: ${error.message}`;
+                    }
+                );
         }
-    }
+        return () => {
+            active = false;
+        };
+    });
+    const counts = $derived(countResults(verdicts));
+    const matches = $derived(
+        filterAgents(index, inspector, verdicts, status, field, search)
+    );
+    const pages = $derived(Math.max(1, Math.ceil(matches.length / pageSize)));
+    const visible = $derived(
+        matches.slice(page * pageSize, (page + 1) * pageSize)
+    );
 
     function resetPage(next = 0) {
         page = next;
@@ -187,7 +207,7 @@
             <select
                 id={inspector ? 'inspect-dataset' : 'dataset'}
                 value={datasetId}
-                on:change={(event) => setDataset(event.currentTarget.value)}
+                onchange={(event) => setDataset(event.currentTarget.value)}
             >
                 <option value="">Choose a dataset…</option>
                 {#each datasets as item}<option value={item.id}
@@ -201,7 +221,7 @@
                 <select
                     id="inspect-field"
                     bind:value={field}
-                    on:change={() => resetPage()}
+                    onchange={() => resetPage()}
                     disabled={!index}
                 >
                     <option value="">All fields</option>
@@ -218,7 +238,7 @@
                 type="search"
                 placeholder="Search user-agent strings…"
                 bind:value={search}
-                on:input={() => resetPage()}
+                oninput={() => resetPage()}
                 disabled={!index}
             />
         </div>
@@ -239,7 +259,7 @@
                     class:active={status === code}
                     class:different={code === 1}
                     aria-pressed={status === code}
-                    on:click={() => {
+                    onclick={() => {
                         status = code;
                         resetPage();
                     }}
@@ -292,7 +312,7 @@
                                     <button
                                         type="button"
                                         aria-expanded={selected === position}
-                                        on:click={() => {
+                                        onclick={() => {
                                             selected =
                                                 selected === position
                                                     ? null
@@ -413,23 +433,22 @@
                                                     style="width:{(100 *
                                                         exact) /
                                                         index.parsers.length}%"
-                                                />
+                                                ></span>
                                                 <span
                                                     class="agreement-partial"
                                                     style="width:{(100 *
                                                         partial) /
                                                         index.parsers.length}%"
-                                                />
+                                                ></span>
                                                 <span
                                                     class="agreement-different"
                                                     style="width:{(100 *
                                                         different) /
                                                         index.parsers.length}%"
-                                                />
+                                                ></span>
                                             </span>
                                             <span class="sub"
-                                                >{partial} partial · {absent} no
-                                                data</span
+                                                >{partial} partial · {absent} no data</span
                                             >
                                         {:else}<span class="sub"
                                                 >No expected fields</span
@@ -475,19 +494,19 @@
         <button
             type="button"
             disabled={page === 0}
-            on:click={() => resetPage(page - 1)}>Previous</button
+            onclick={() => resetPage(page - 1)}>Previous</button
         >
         <span
             >{matches.length
                 ? `Page ${page + 1} of ${pages}`
                 : index && (!inspector || verdicts)
-                ? 'No matching agents'
-                : ''}</span
+                  ? 'No matching agents'
+                  : ''}</span
         >
         <button
             type="button"
             disabled={page >= pages - 1}
-            on:click={() => resetPage(page + 1)}>Next</button
+            onclick={() => resetPage(page + 1)}>Next</button
         >
     </div>
 </section>

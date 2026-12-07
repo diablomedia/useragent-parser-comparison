@@ -6,7 +6,7 @@
     import { selection, rows } from './model.js';
     import { agentData } from './agent-data.js';
 
-    export let data;
+    let { data } = $props();
 
     const tabs = [
         ['accuracy', 'Accuracy'],
@@ -14,36 +14,40 @@
         ['inspect', 'Inspect parser'],
     ];
     const archivedBenchmark = 'archive-benchmark-';
-    const datasets = data.datasets || [];
-    const resources = agentData(data.runs[0].created_at);
-    const latestRun = `run:${data.runs[0].id}`;
-    const languages = [
-        ...new Set(
-            Object.values(data.metadata)
-                .map((parser) => parser.language)
-                .filter(Boolean)
-        ),
-    ].sort((first, second) => first.localeCompare(second));
-    let runChoice = latestRun;
-    let language = 'all';
-    let search = '';
-    let latest = true;
-    let view = 'accuracy';
-    let sort = 'overall';
-    let direction = -1;
-    let selectedParser = null;
-    let datasetId = '';
-    let inspectorParser = '';
+    const datasets = $derived(data.datasets || []);
+    const resources = $derived(agentData(data.runs[0].created_at));
+    const latestRun = $derived(`run:${data.runs[0].id}`);
+    const languages = $derived(
+        [
+            ...new Set(
+                Object.values(data.metadata)
+                    .map((parser) => parser.language)
+                    .filter(Boolean)
+            ),
+        ].sort((first, second) => first.localeCompare(second))
+    );
+    let runChoice = $state('');
+    let language = $state('all');
+    let search = $state('');
+    let latest = $state(true);
+    let view = $state('accuracy');
+    let sort = $state('overall');
+    let direction = $state(-1);
+    let selectedParser = $state(null);
+    let datasetId = $state('');
+    let inspectorParser = $state('');
 
-    $: selected = selection(data, runChoice);
-    $: archive = selected.kind !== 'current';
-    $: filtered = filterRows(
-        rows(data, selected, view, datasetId),
-        language,
-        latest,
-        search,
-        sort,
-        direction
+    const selected = $derived(selection(data, runChoice || latestRun));
+    const archive = $derived(selected.kind !== 'current');
+    const filtered = $derived(
+        filterRows(
+            rows(data, selected, view, datasetId),
+            language,
+            latest,
+            search,
+            sort,
+            direction
+        )
     );
 
     function filterRows(
@@ -93,8 +97,8 @@
             view === 'accuracy'
                 ? 'overall'
                 : runChoice.startsWith(archivedBenchmark)
-                ? 'parse'
-                : 'wall';
+                  ? 'parse'
+                  : 'wall';
         direction = view === 'accuracy' ? -1 : 1;
         selectedParser = null;
     }
@@ -167,8 +171,8 @@
                 <label for="run">Run</label>
                 <select
                     id="run"
-                    value={runChoice}
-                    on:change={(event) => setRun(event.currentTarget.value)}
+                    value={runChoice || latestRun}
+                    onchange={(event) => setRun(event.currentTarget.value)}
                 >
                     {#each data.runs as run}
                         <option value="run:{run.id}"
@@ -190,7 +194,7 @@
                 <select
                     id="language"
                     bind:value={language}
-                    on:change={() => {
+                    onchange={() => {
                         selectedParser = null;
                     }}
                 >
@@ -206,7 +210,7 @@
                     type="search"
                     placeholder="Search parsers…"
                     bind:value={search}
-                    on:input={() => {
+                    oninput={() => {
                         selectedParser = null;
                     }}
                 />
@@ -215,7 +219,7 @@
                 <input
                     type="checkbox"
                     bind:checked={latest}
-                    on:change={() => {
+                    onchange={() => {
                         selectedParser = null;
                     }}
                 />
@@ -229,7 +233,7 @@
                 type="button"
                 class:active={view === id}
                 aria-pressed={view === id}
-                on:click={() => changeView(id)}>{label}</button
+                onclick={() => changeView(id)}>{label}</button
             >
         {/each}
     </nav>

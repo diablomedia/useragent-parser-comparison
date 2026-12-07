@@ -8,28 +8,25 @@
         microseconds,
     } from './model.js';
 
-    export let data;
-    export let selected;
-    export let parser;
-    export let view;
-    export let datasetId;
-    export let openInspector;
+    let { data, selected, parser, view, datasetId, openInspector } = $props();
 
-    $: info = metadata(data, parser);
-    $: history = data.runs
-        .map((run) => ({
-            run,
-            result:
-                view === 'accuracy'
-                    ? (run.accuracy.datasets?.[datasetId || 'curated']
-                          ?.parsers ||
-                          (!datasetId || datasetId === 'curated'
-                              ? run.accuracy.parsers
-                              : null))?.[parser]?.overall
-                    : run.benchmark.parsers[parser],
-        }))
-        .filter((item) => item.result)
-        .slice(0, 8);
+    const info = $derived(metadata(data, parser));
+    const history = $derived(
+        data.runs
+            .map((run) => ({
+                run,
+                result:
+                    view === 'accuracy'
+                        ? (run.accuracy.datasets?.[datasetId || 'curated']
+                              ?.parsers ||
+                              (!datasetId || datasetId === 'curated'
+                                  ? run.accuracy.parsers
+                                  : null))?.[parser]?.overall
+                        : run.benchmark.parsers[parser],
+            }))
+            .filter((item) => item.result)
+            .slice(0, 8)
+    );
 </script>
 
 <section class="detail" aria-live="polite">
@@ -70,7 +67,7 @@
             <button
                 class="inspect-link"
                 type="button"
-                on:click={() => openInspector(parser)}
+                onclick={() => openInspector(parser)}
                 >Inspect differences for this parser →</button
             >
         {/if}
