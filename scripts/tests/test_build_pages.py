@@ -44,9 +44,6 @@ class PagesBuildTest(unittest.TestCase):
         output = self.root / 'dist'
         build(self.summary, self.benchmark, self.expected, previous, output, 'b' * 40)
         report = json.loads((output / 'data.json').read_text())
-        page = (output / 'index.html').read_text()
-        self.assertRegex(page, r'app\.js\?v=[0-9a-f]{12}')
-        self.assertRegex(page, r'style\.css\?v=[0-9a-f]{12}')
         self.assertEqual([run['id'] for run in report['runs']], ['b' * 12, 'a' * 12])
         self.assertTrue((output / 'snapshots' / ('a' * 12 + '.json')).is_file())
         self.assertEqual(report['total_runs'], 2)

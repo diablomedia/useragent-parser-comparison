@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
@@ -245,14 +246,6 @@ def build(summary: Path, benchmark: Path, expected: Path, previous: Path, output
     if output.is_symlink():
         raise ValueError('Output must not be a symlink')
     output.mkdir(parents=True, exist_ok=True)
-    for filename in ('index.html', 'style.css', 'app.js'):
-        shutil.copy2(ROOT / 'site' / filename, output / filename)
-    page = output / 'index.html'
-    html = page.read_text()
-    for filename in ('style.css', 'app.js'):
-        digest = hashlib.sha256((output / filename).read_bytes()).hexdigest()[:12]
-        html = html.replace(f'"{filename}"', f'"{filename}?v={digest}"')
-    page.write_text(html)
     payload['datasets'], current['accuracy']['datasets'] = build_datasets(summary, output)
     (output / '.nojekyll').touch()
     (output / 'data.json').write_text(json.dumps(payload, separators=(',', ':')) + '\n')
@@ -275,6 +268,7 @@ def main() -> None:
     parser.add_argument('--commit', required=True)
     args = parser.parse_args()
     build(args.summary, args.benchmark, args.expected, args.previous, args.output, args.commit)
+    subprocess.run(['node', str(ROOT / 'site/build.cjs'), str(args.output)], check=True)
 
 
 if __name__ == '__main__':
