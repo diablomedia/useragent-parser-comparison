@@ -43,9 +43,9 @@ foreach ($provider->strings as $string) {
 }
 
 // Get version from composer
-$package = new PackageInfo\Package('sinergi/browser-detector');
+$version = Composer\InstalledVersions::getPrettyVersion('sinergi/browser-detector');
 
 echo (new JsonClass\Json())->encode([
     'tests'   => $uas,
-    'version' => $package->getVersion(),
+    'version' => $version,
 ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);

@@ -11,6 +11,7 @@ fi
 
 case "$requested_asset" in
     compact_php_browscap.ini) custom_ini="${BROWSCAP_COMPACT_INI:-}" ;;
+    compact_full_php_browscap.ini) custom_ini="${BROWSCAP_COMPACT_FULL_INI:-}" ;;
     full_php_browscap.ini) custom_ini="${BROWSCAP_FULL_INI:-}" ;;
     php_browscap.ini) custom_ini="${BROWSCAP_STANDARD_INI:-${BROWSCAP_LEGACY_INI:-}}" ;;
     lite_php_browscap.ini) custom_ini="${BROWSCAP_LITE_INI:-}" ;;

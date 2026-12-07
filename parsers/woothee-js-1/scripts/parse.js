@@ -1,8 +1,13 @@
+function secondsSince(start) {
+    var elapsed = process.hrtime(start);
+    return elapsed[0] + elapsed[1] / 1000000000;
+}
+
 var initStart = process.hrtime();
 var parser = require('woothee');
 // Trigger a parse to force cache loading
 parser.parse('Test String');
-var initTime = process.hrtime(initStart)[1] / 1000000000;
+var initTime = secondsSince(initStart);
 
 var package = require(require('path').dirname(require.resolve('woothee')) +
     '/../package.json');
@@ -34,7 +39,7 @@ lineReader.on('line', function(line) {
 
     var start = process.hrtime();
     var r = parser.parse(line);
-    var end = process.hrtime(start)[1] / 1000000000;
+    var end = secondsSince(start);
 
     output.parse_time += end;
 

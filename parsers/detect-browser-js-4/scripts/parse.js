@@ -1,8 +1,13 @@
+function secondsSince(start) {
+    const elapsed = process.hrtime(start);
+    return elapsed[0] + elapsed[1] / 1000000000;
+}
+
 const initStart = process.hrtime();
 const { parseUserAgent } = require('detect-browser');
 // Trigger a parse to force cache loading
 parseUserAgent('Test String');
-const initTime = process.hrtime(initStart)[1] / 1000000000;
+const initTime = secondsSince(initStart);
 
 const package = require(require('path').dirname(
     require.resolve('detect-browser')
@@ -35,7 +40,7 @@ lineReader.on('line', function(line) {
 
     const start = process.hrtime();
     const r = parseUserAgent(line);
-    const end = process.hrtime(start)[1] / 1000000000;
+    const end = secondsSince(start);
 
     output.parse_time += end;
 

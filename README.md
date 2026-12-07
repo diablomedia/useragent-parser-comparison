@@ -12,7 +12,11 @@ The CLI is written in PHP (using the Symfony Console component), but the parsers
 
 The [comparison dashboard](https://diablomedia.github.io/useragent-parser-comparison/) shows current PHP and JavaScript adapters, with language and parser filters, sortable accuracy and performance tables, and changes since the preceding run. Disable **Latest adapters only** to inspect older adapters in the 2018 accuracy and benchmark archives. Those archived results used different inputs and hardware and are displayed separately from current runs.
 
-Every push to `master` runs the curated known-answer suite and benchmarks the adapters marked `latest: true` in their `metadata.json` files. The benchmark uses `files/top-1000-202611.txt` and measures three fresh processes per adapter. The site reports median wall time, CPU time, and peak resident memory. Accuracy and coverage changes are displayed only when the known-answer set is unchanged. Performance changes are displayed only when the input file and iteration count match; GitHub runner hardware can vary, so those changes are directional. The generated site and run snapshots are kept on the `pages-data` branch. The 2018 tables previously in this README are preserved in `site/historical.json`.
+Every push to `master` runs the 437-agent curated known-answer suite, pinned Browscap issue fixtures, and ten imported parser test suites against adapters marked `latest: true` in their `metadata.json` files. The imported suites are DonatJ, Endorphin 3 and 4, Matomo Device Detector, Sinergi, UA Parser, UAParser.js, WhichBrowser, Woothee, and ZSXSoft. BrowserDetector and Yzalis remain unavailable because their locked source archives return 404. The curated suite includes 427 agents from the April–November 2026 top-agent lists across 12 browser and app families, seven platforms, and 53 Android device tokens. `tests/curated/real-world-2026.json` records each source list, device token, and the expected UA-declared fields. `python3 scripts/build_curated_real_world.py` reproduces that fixture. Its strict signatures exclude ambiguous embedded browsers and contradictory version claims, and leave device models or platform versions unset where the UA does not establish them. Review generated fixture changes before committing them.
+
+The accuracy view lets you choose the full curated set, Browscap issue fixtures, or any imported suite. The ten original known-answer agents remain in Curated. Its agent table shows the expected browser, platform, and device, then separates parsers with exact, differing, partial, or absent results. Open a row to inspect all normalized parser results; differing values show the expected value beside them, while missing fields are muted. The **Inspect parser** view focuses on one adapter: choose a suite, filter by result status, field, or user-agent text, and open a row to compare the expected and parsed values. A reported value that differs from the expected value is counted as **Different**, even if other fields are missing; **Partial** means only expected fields are missing. The main data file contains only scores and a small dataset manifest. An agent index and compact per-parser verdict file load when a suite is selected; full parser results load in 75-agent chunks for visible differences or an opened row. Scores on parser projects' own suites should be interpreted with that source bias in mind.
+
+The benchmark uses `files/top-1000-202611.txt` and measures three fresh processes per adapter. The site reports median wall time, CPU time, peak resident memory, adapter initialization and parse time, residual extra time, parser-reported memory, and derived parse time per agent. Accuracy and coverage changes are displayed only when the known-answer set is unchanged. Performance changes are displayed only when the input file and iteration count match; GitHub runner hardware can vary, so those changes are directional. The generated site and run snapshots are kept on the `pages-data` branch. The 2018 tables previously in this README are preserved in `site/historical.json`.
 
 The [Pages publishing workflow](.github/workflows/pages.yml) deploys from GitHub Actions. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
 
@@ -50,10 +54,10 @@ include `donatj-php-1`, `matomo-device-detector-6`, and `ua-parser-php-3`.
 The upstream Browscap PHP 7.x adapters are `browscap-php-7-full`,
 `browscap-php-7-standard`, and `browscap-php-7-lite`. Each loads the matching
 noncompact INI asset from the same `diablomedia/browscap` data release. The
-`browscap-php-diablomedia` adapter uses that release's compact standard asset.
+`browscap-php-diablomedia` adapter uses that release's compact full asset.
 Set `BROWSCAP_DATA_TAG` to compare another published data release, or set
 `BROWSCAP_FULL_INI`, `BROWSCAP_STANDARD_INI`, `BROWSCAP_LITE_INI`, and
-`BROWSCAP_COMPACT_INI` to use matching local files.
+`BROWSCAP_COMPACT_FULL_INI` to use a matching local compact full file.
 Use `--parsers` with comma-separated directory names to select adapters:
 
 ```sh
@@ -77,7 +81,7 @@ available properties over the same reference population.
 
 `./bin/console benchmark path/to/file --iterations=5`
 
-This will prompt you to select which parsers to benchmark, then run the parsers against the specified file (needs to contain the useragents to parse, separated by new lines). After the benchmark is performed, a table like the one above will be output showing the time taken for each parser, as well as the memory consumed (reported by the parser script itself).
+This will prompt you to select which parsers to benchmark, then run the parsers against the specified file (needs to contain the useragents to parse, separated by new lines). The CLI prints average initialization, parse, and extra time plus parser-reported memory. The dashboard adds external wall and CPU time, peak resident memory, parse time per agent, and throughput; it stores all measurements in JSON for each published run.
 
 ### Parse some useragents:
 
@@ -201,7 +205,7 @@ These are the test suites that are currently included:
  * Browscap (https://github.com/browscap/browscap)
  * Donatj (https://github.com/donatj/PhpUserAgent)
  * Endorphin (https://github.com/endorphin-studio/browser-detector)
- * Piwik Device Detector (https://github.com/piwik/device-detector)
+ * Matomo Device Detector (https://github.com/matomo-org/device-detector)
  * Sinergi (https://github.com/sinergi/php-browser-detector)
  * UA Parser (https://github.com/ua-parser/uap-core)
  * UAParser.js (https://github.com/faisalman/ua-parser-js)

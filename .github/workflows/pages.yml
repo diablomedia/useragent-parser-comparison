@@ -24,6 +24,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out pinned Browscap accuracy fixtures
+        uses: actions/checkout@v4
+        with:
+          repository: diablomedia/browscap
+          ref: bdb6f8af278b313c4fe32b690039d826f047d18f
+          path: browscap-fixtures
+          persist-credentials: false
+      - name: Check out pinned UA Parser accuracy fixtures
+        uses: actions/checkout@v4
+        with:
+          repository: ua-parser/uap-core
+          ref: 286809e09706ea891b9434ed875574d65e0ff6b7
+          path: uap-core-fixtures
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
@@ -36,14 +50,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare current adapters and known-answer suite
+      - name: Prepare adapters and test suites
         run: |
           ./bin/prepare
           for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 woothee-js-1; do
             npm ci --prefix "parsers/$parser" --no-audit --no-fund
           done
+          for suite in donatj endorphin-3 endorphin-4 ua-parser uaparserjs whichbrowser woothee zsxsoft; do
+            composer install --working-dir="tests/$suite" --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
+          done
+          for suite in matomo sinergi; do
+            composer install --working-dir="tests/$suite" --prefer-source --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
+          done
+          npm ci --prefix tests/uaparserjs --no-audit --no-fund
       - name: Compare accuracy
-        run: php bin/console compare --suites=curated --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
+        env:
+          BROWSCAP_BUILDER_CHECKOUT: ${{ github.workspace }}/browscap-fixtures
+          UAP_CORE_FIXTURES: ${{ github.workspace }}/uap-core-fixtures
+        run: php bin/console compare --suites=curated,browscap,donatj,endorphin-3,endorphin-4,matomo,sinergi,ua-parser,uaparserjs,whichbrowser,woothee,zsxsoft --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
       - name: Measure wall time, CPU, and memory
         run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
       - name: Load previous run history

@@ -11,119 +11,51 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 $tests = [];
 
-$cache = new Doctrine\Common\Cache\PhpFileCache(__DIR__ . '/../cache');
-
-function processFixture($fixture, &$tests, $cache): void
+function processFixture($fixture, &$tests): void
 {
-    $key = sha1_file($fixture->getPathname());
-    if ($cache->contains($key)) {
-        $records = $cache->fetch($key);
+    $provider = Yaml::parse(file_get_contents($fixture->getPathname()));
 
-        foreach ($records as $ua => $data) {
-            $ua = addcslashes($ua, "\n");
-            if (!isset($tests[$ua])) {
-                $tests[$ua] = [
-                    'browser' => [
-                        'name'    => null,
-                        'version' => null,
-                    ],
-                    'platform' => [
-                        'name'    => null,
-                        'version' => null,
-                    ],
-                    'device' => [
-                        'name'     => null,
-                        'brand'    => null,
-                        'type'     => null,
-                        'ismobile' => null,
-                    ],
-                ];
-            }
-
-            $tests[$ua] = array_replace_recursive($tests[$ua], $data);
-        }
-    } else {
-        $provider = Yaml::parse(file_get_contents($fixture->getPathname()));
-
-        $records = [];
-
-        foreach ($provider['test_cases'] as $data) {
-            $ua = $data['user_agent_string'];
-            if (!empty($ua)) {
-                if (isset($tests[addcslashes($ua, "\n")])) {
-                    $browser  = $tests[$ua]['browser'];
-                    $platform = $tests[$ua]['platform'];
-                    $device   = $tests[$ua]['device'];
-                } else {
-                    $browser = [
-                        'name'    => null,
-                        'version' => null,
-                    ];
-
-                    $platform = [
-                        'name'    => null,
-                        'version' => null,
-                    ];
-
-                    $device = [
-                        'name'     => null,
-                        'brand'    => null,
-                        'type'     => null,
-                        'ismobile' => null,
-                    ];
-                }
-
-                switch ($fixture->getFilename()) {
-                    case 'test_device.yaml':
-                        $device = [
-                            'name'     => $data['model'],
-                            'brand'    => $data['brand'],
-                            'type'     => null,
-                            'ismobile' => null,
-                        ];
-
-                        $records[$ua]['device'] = $device;
-
-                        break;
-                    case 'test_os.yaml':
-                    case 'additional_os_tests.yaml':
-                        $platform = [
-                            'name'    => $data['family'],
-                            'version' => $data['major'] . (!empty($data['minor']) ? '.' . $data['minor'] : ''),
-                        ];
-
-                        $records[$ua]['platform'] = $platform;
-
-                        break;
-                    case 'test_ua.yaml':
-                    case 'firefox_user_agent_strings.yaml':
-                    case 'opera_mini_user_agent_strings.yaml':
-                    case 'pgts_browser_list.yaml':
-                        $browserVersion = (isset($data['major']) && $data['major'] !== '') ? $data['major'] . ($data['minor'] !== null ? '.' . $data['minor'] : '') : '';
-                        if ($browserVersion === '0') {
-                            $browserVersion = '';
-                        }
-                        $browser = [
-                            'name'    => $data['family'],
-                            'version' => $browserVersion,
-                        ];
-
-                        $records[$ua]['browser'] = $browser;
-
-                        break;
-                }
-
-                $expected = [
-                    'browser'  => $browser,
-                    'platform' => $platform,
-                    'device'   => $device,
-                ];
-
-                $tests[addcslashes($ua, "\n")] = $expected;
-            }
+    foreach ($provider['test_cases'] ?? [] as $data) {
+        $ua = $data['user_agent_string'] ?? '';
+        if ($ua === '') {
+            continue;
         }
 
-        $cache->save($key, $records);
+        $key      = addcslashes($ua, "\n");
+        $expected = $tests[$key] ?? [
+            'browser'  => ['name' => null, 'version' => null],
+            'platform' => ['name' => null, 'version' => null],
+            'device'   => ['name' => null, 'brand' => null, 'type' => null, 'ismobile' => null],
+        ];
+
+        switch ($fixture->getFilename()) {
+            case 'test_device.yaml':
+                $expected['device']['name']  = $data['model'] ?? null;
+                $expected['device']['brand'] = $data['brand'] ?? null;
+
+                break;
+            case 'test_os.yaml':
+            case 'additional_os_tests.yaml':
+                $expected['platform']['name']    = $data['family'] ?? null;
+                $expected['platform']['version'] = ($data['major'] ?? '')
+                    . (!empty($data['minor']) ? '.' . $data['minor'] : '');
+
+                break;
+            case 'test_ua.yaml':
+            case 'firefox_user_agent_strings.yaml':
+            case 'opera_mini_user_agent_strings.yaml':
+            case 'pgts_browser_list.yaml':
+                $major          = $data['major'] ?? '';
+                $browserVersion = $major !== ''
+                    ? $major . (!empty($data['minor']) ? '.' . $data['minor'] : '')
+                    : '';
+                $expected['browser']['name']    = $data['family'] ?? null;
+                $expected['browser']['version'] = $browserVersion === '0' ? '' : $browserVersion;
+
+                break;
+        }
+
+        $tests[$key] = $expected;
     }
 }
 
@@ -134,9 +66,10 @@ $finder->ignoreDotFiles(true);
 $finder->ignoreVCS(true);
 $finder->sortByName();
 $finder->ignoreUnreadableDirs();
-$finder->in(__DIR__ . '/../node_modules/uap-core/tests');
+$uapCore = getenv('UAP_CORE_FIXTURES') ?: __DIR__ . '/../node_modules/uap-core';
+$finder->in($uapCore . '/tests');
 // Supplemental files in tests_resources dir
-$finder->in(__DIR__ . '/../node_modules/uap-core/test_resources');
+$finder->in($uapCore . '/test_resources');
 
 foreach ($finder as $fixture) {
     /** @var Symfony\Component\Finder\SplFileInfo $fixture */
@@ -148,10 +81,10 @@ foreach ($finder as $fixture) {
         continue;
     }
 
-    processFixture($fixture, $tests, $cache);
+    processFixture($fixture, $tests);
 }
 
 echo (new JsonClass\Json())->encode([
     'tests'   => $tests,
-    'version' => file_get_contents(__DIR__ . '/../version.txt'),
+    'version' => substr(hash_file('sha512', $uapCore . '/regexes.yaml'), 0, 7),
 ], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
