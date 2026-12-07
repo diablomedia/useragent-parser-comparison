@@ -13,3 +13,12 @@
 /dist/
 /previous-snapshots/
 __pycache__/
+
+# Native UA Parser build outputs and pinned regex data
+/parsers/ua-parser-go-0/build/
+/parsers/ua-parser-go-0/data/
+/parsers/ua-parser-rust-0/target/
+/parsers/ua-parser-rust-0/data/
+/parsers/ua-parser-cpp-1/build/
+/parsers/ua-parser-cpp-1/source/
+/parsers/ua-parser-cpp-1/data/

@@ -1,0 +1,9 @@
+{
+    "name": "UA Parser Rust 0.x",
+    "language": "Rust",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "ua-parser",
+    "latest": true
+}

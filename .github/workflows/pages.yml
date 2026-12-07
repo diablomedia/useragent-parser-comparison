@@ -47,6 +47,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: parsers/ua-parser-go-0/go.mod
+      - name: Prepare native build tools
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y cmake libre2-dev libyaml-cpp-dev
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

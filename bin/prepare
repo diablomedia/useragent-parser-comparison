@@ -12,6 +12,9 @@ composer install --no-interaction
 "$comparison_dir/parsers/donatj-php-1/prepare.sh"
 "$comparison_dir/parsers/matomo-device-detector-6/prepare.sh"
 "$comparison_dir/parsers/ua-parser-php-3/prepare.sh"
+"$comparison_dir/parsers/ua-parser-go-0/prepare.sh"
+"$comparison_dir/parsers/ua-parser-rust-0/prepare.sh"
+"$comparison_dir/parsers/ua-parser-cpp-1/prepare.sh"
 "$comparison_dir/tests/curated/prepare.sh"
 
 echo "Current parser set and curated test suite are ready."
