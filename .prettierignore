@@ -1,1 +1,5 @@
 vendor/*
+parsers/ua-parser-*/data/
+parsers/ua-parser-cpp-1/source/
+parsers/ua-parser-go-0/build/
+parsers/ua-parser-rust-0/target/

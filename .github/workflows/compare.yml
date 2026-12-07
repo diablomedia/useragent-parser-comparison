@@ -55,3 +55,47 @@ jobs:
         run: |
           php bin/console compare files/ua-list-100-sample01.txt --parsers=browscap-php-7-full --run=ci-duplicate-coverage --summary-only --no-interaction
           php -r '$report = json_decode(file_get_contents("data/test-runs/ci-duplicate-coverage/summary.json"), true, 512, JSON_THROW_ON_ERROR); $suite = $report["suites"]["ua-list-100-sample01.txt"]; if ($suite["expected_agents"] !== 24 || $suite["expected_occurrences"] !== 100 || (float) $suite["parsers"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0 || (float) $report["totals"]["browscap-php-7-full"]["overall"]["coverage_percent"] !== 100.0) { fwrite(STDERR, "Repeated-agent coverage regression\n"); exit(1); }'
+
+  native-adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: parsers/ua-parser-go-0/go.mod
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          sudo apt-get update
+          sudo apt-get install -y cmake libre2-dev libyaml-cpp-dev
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: go vet ./...
+        working-directory: parsers/ua-parser-go-0
+      - run: cargo fmt --manifest-path parsers/ua-parser-rust-0/Cargo.toml --check
+      - run: parsers/ua-parser-go-0/prepare.sh
+      - run: parsers/ua-parser-rust-0/prepare.sh
+      - run: parsers/ua-parser-cpp-1/prepare.sh
+      - run: php bin/console compare --suites=curated --parsers=ua-parser-go-0,ua-parser-rust-0,ua-parser-cpp-1 --run=ci-native-smoke --summary-only --no-interaction
+      - name: Verify native parser parity on Curated
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path('data/test-runs/ci-native-smoke/results')
+          names = ('ua-parser-go-0', 'ua-parser-rust-0', 'ua-parser-cpp-1')
+          parsed = []
+          for name in names:
+              path = root / name / 'normalized/curated.json'
+              rows = json.loads(path.read_text())['results']
+              parsed.append([(row['useragent'], row['parsed']) for row in rows])
+          if not parsed[0] or any(rows != parsed[0] for rows in parsed[1:]):
+              raise SystemExit('Native UA Parser adapters disagree on Curated')
+          print(f'{len(parsed[0])} curated agents agree across native adapters')
+          PY

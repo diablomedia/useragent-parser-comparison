@@ -10,7 +10,7 @@ The CLI is written in PHP (using the Symfony Console component), but the parsers
 
 ## Interactive results
 
-The [comparison dashboard](https://diablomedia.github.io/useragent-parser-comparison/) shows current PHP and JavaScript adapters, with language and parser filters, sortable accuracy and performance tables, and changes since the preceding run. Disable **Latest adapters only** to inspect older adapters in the 2018 accuracy and benchmark archives. Those archived results used different inputs and hardware and are displayed separately from current runs.
+The [comparison dashboard](https://diablomedia.github.io/useragent-parser-comparison/) shows current adapters across languages, with language and parser filters, sortable accuracy and performance tables, and changes since the preceding run. Disable **Latest adapters only** to inspect older adapters in the 2018 accuracy and benchmark archives. Those archived results used different inputs and hardware and are displayed separately from current runs.
 
 Every push to `master` runs the 437-agent curated known-answer suite, pinned Browscap issue fixtures, and ten imported parser test suites against adapters marked `latest: true` in their `metadata.json` files. The imported suites are DonatJ, Endorphin 3 and 4, Matomo Device Detector, Sinergi, UA Parser, UAParser.js, WhichBrowser, Woothee, and ZSXSoft. BrowserDetector and Yzalis remain unavailable because their locked source archives return 404. The curated suite includes 427 agents from the April–November 2026 top-agent lists across 12 browser and app families, seven platforms, and 53 Android device tokens. `tests/curated/real-world-2026.json` records each source list, device token, and the expected UA-declared fields. `python3 scripts/build_curated_real_world.py` reproduces that fixture. Its strict signatures exclude ambiguous embedded browsers and contradictory version claims, and leave device models or platform versions unset where the UA does not establish them. Review generated fixture changes before committing them.
 
@@ -37,8 +37,12 @@ Prepare the parsers and test suites:
 `./bin/prepare`
 
 This prepares the current local parser set and the dependency-free curated
-suite. Historical adapters can still be prepared with their individual
-`prepare.sh` scripts.
+suite. The Go, Rust, and C++ adapters require Go 1.22 or newer, a Rust toolchain
+with edition 2024 support, CMake 3.20 or newer, RE2, and yaml-cpp. Their
+`prepare.sh` scripts pin the UA Parser implementations and a common
+`uap-core/regexes.yaml` revision; generated dependencies and binaries stay in
+their adapter directories. Historical adapters can still be prepared with
+their individual `prepare.sh` scripts.
 
 The root Composer project also installs the development checks. Run
 `composer phpstan`, `composer psalm`, and `composer php-cs-fixer-check` after
@@ -55,6 +59,9 @@ The upstream Browscap PHP 7.x adapters are `browscap-php-7-full`,
 `browscap-php-7-standard`, and `browscap-php-7-lite`. Each loads the matching
 noncompact INI asset from the same `diablomedia/browscap` data release. The
 `browscap-php-diablomedia` adapter uses that release's compact full asset.
+The native UA Parser adapters are `ua-parser-go-0`, `ua-parser-rust-0`, and
+`ua-parser-cpp-1`. All three use the same pinned UA Parser regex definitions,
+so their differences reflect the implementations rather than different data.
 Set `BROWSCAP_DATA_TAG` to compare another published data release, or set
 `BROWSCAP_FULL_INI`, `BROWSCAP_STANDARD_INI`, `BROWSCAP_LITE_INI`, and
 `BROWSCAP_COMPACT_FULL_INI` to use a matching local compact full file.
@@ -172,6 +179,11 @@ Currently this is the list of parsers included:
  * Woothee PHP 1.x (https://github.com/woothee/woothee-php)
  * Yzalis UA-Parser 0.x (https://github.com/yzalis/UAParser)
  * ZSXSoft PHP-UserAgent 1.x (https://github.com/zsxsoft/php-useragent)
+
+#### Native UA Parser ports
+ * UA Parser Go 0.x (https://github.com/ua-parser/uap-go)
+ * UA Parser Rust 0.x (https://github.com/ua-parser/uap-rust)
+ * UA Parser C++ 1.x (https://github.com/ua-parser/uap-cpp)
 
 ## The Test Suites
 

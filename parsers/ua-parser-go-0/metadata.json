@@ -1,0 +1,9 @@
+{
+    "name": "UA Parser Go 0.x",
+    "language": "Go",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "ua-parser",
+    "latest": true
+}

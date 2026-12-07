@@ -1,0 +1,9 @@
+{
+    "name": "UA Parser C++ 1.x",
+    "language": "C++",
+    "local": true,
+    "maintained": true,
+    "api": false,
+    "data_source": "ua-parser",
+    "latest": true
+}
