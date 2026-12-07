@@ -6,7 +6,7 @@
   "license": "MIT",
   "devDependencies": {
     "esbuild": "0.28.2",
-    "prettier": "1.19.1",
+    "prettier": "3.10.1",
     "svelte": "5.60.2"
   }
 }
