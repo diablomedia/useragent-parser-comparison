@@ -1,20 +1,16 @@
 <script>
     import {
         number,
+        accuracyReport,
         hasComparableAccuracy,
         hasComparableBenchmark,
     } from './model.js';
 
     let { selected, view, datasetId, datasets, count } = $props();
 
-    const suite = $derived(
-        selected.run?.accuracy.datasets?.[datasetId] ? datasetId : 'curated'
-    );
-    const dataset = $derived(
-        selected.run?.accuracy.datasets?.[suite] || selected.run?.accuracy
-    );
+    const dataset = $derived(accuracyReport(selected.run, datasetId));
     const label = $derived(
-        datasets.find((item) => item.id === suite)?.label || 'Curated · all'
+        datasets.find((item) => item.id === datasetId)?.label || 'Curated · all'
     );
     const benchmark = $derived(selected.run?.benchmark);
 </script>
@@ -40,7 +36,7 @@
                     dataset.expected_properties
                 )} expected properties</span
             >
-            {#if suite !== 'curated' && view === 'accuracy'}
+            {#if datasetId !== 'curated' && view === 'accuracy'}
                 <span class="warning"
                     >This suite’s expected answers come from a parser project
                     and may favor its own parser</span
@@ -56,7 +52,7 @@
                     >Known-answer set changed; deltas are hidden</span
                 >
             {/if}
-        {:else}
+        {:else if benchmark}
             <span class="scroll-hint"
                 >Scroll the table right for all metrics →</span
             >
@@ -77,11 +73,13 @@
                     >Benchmark input, run count, or measurement method changed;
                     deltas are hidden</span
                 >
-            {:else if selected.previous && JSON.stringify(benchmark.environment) !== JSON.stringify(selected.previous.benchmark.environment)}
+            {:else if selected.previous && JSON.stringify(benchmark.environment) !== JSON.stringify(selected.previous.benchmark?.environment)}
                 <span class="warning"
                     >Runner environment changed; compare timing with care</span
                 >
             {/if}
+        {:else}
+            <span>No benchmark for this run</span>
         {/if}
     {:else}
         <span>{selected.report.label} · {selected.report.date}</span>

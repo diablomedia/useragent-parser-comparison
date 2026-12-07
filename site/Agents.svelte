@@ -1,7 +1,13 @@
 <script>
     import { untrack } from 'svelte';
     import AgentResult from './AgentResult.svelte';
-    import { expectedName, metadata, number, unpackFields } from './model.js';
+    import {
+        expectedName,
+        metadata,
+        number,
+        percent,
+        unpackFields,
+    } from './model.js';
 
     let {
         data,
@@ -17,6 +23,12 @@
     const statusOptions = [1, 2, 3, 0, 4, -1];
     const sections = ['browser', 'platform', 'device'];
     const pageSize = 15;
+    const agreementSegments = [
+        ['exact', 'All fields match', 0],
+        ['partial', 'Partial', 2],
+        ['different', 'Different', 1],
+        ['absent', 'No data', 3],
+    ];
     let status = $state(1);
     let field = $state('');
     let search = $state('');
@@ -72,9 +84,7 @@
         if (!inspector || !parserOptions.length) return;
         const selectedParser = untrack(() => parser);
         if (!parserOptions.some((option) => option.id === selectedParser)) {
-            parser = index.parsers.includes('browscap-php-diablomedia')
-                ? 'browscap-php-diablomedia'
-                : parserOptions[0].id;
+            parser = parserOptions[0].id;
         }
     });
 
@@ -119,6 +129,33 @@
         matches.slice(page * pageSize, (page + 1) * pageSize)
     );
 
+    const parserInfo = $derived(metadata(data, parser));
+    const fieldStats = $derived(summarizeFields(index?.fields || [], verdicts));
+
+    function summarizeFields(fields, results) {
+        if (!results) return [];
+        const summary = fields.map((name, position) => ({
+            name,
+            mask: 1 << position,
+            wrong: 0,
+            missing: 0,
+        }));
+        for (const [, wrong, missing] of results) {
+            for (const field of summary) {
+                if (wrong & field.mask) field.wrong++;
+                if (missing & field.mask) field.missing++;
+            }
+        }
+        return summary;
+    }
+
+    function pickField(name) {
+        field = field === name ? '' : name;
+        // Show both wrong values and missing fields for the selected field.
+        status = -1;
+        resetPage();
+    }
+
     function resetPage(next = 0) {
         page = next;
         selected = null;
@@ -151,42 +188,66 @@
         return positions;
     }
 
-    function fieldList(mask, names) {
-        return names.filter((_, position) => mask & (1 << position));
-    }
-
-    function fieldValue(result, path) {
-        const [section, key] = path.split('.');
-        const value = result?.[section]?.[key];
-        return value === '' ? '(empty)' : String(value ?? '—');
+    function countFields(mask, fields) {
+        return fields.reduce(
+            (total, _, position) =>
+                total + Number(Boolean(mask & (1 << position))),
+            0
+        );
     }
 </script>
 
-<section class:parser-inspector={inspector} class:agent-explorer={!inspector}>
-    {#if inspector}
-        <div class="inspector-heading">
+{#snippet agentSearch()}
+    <div class="control search">
+        <label for="agent-search">Find an agent</label>
+        <input
+            id="agent-search"
+            type="search"
+            placeholder="Search user-agent strings…"
+            bind:value={search}
+            oninput={() => resetPage()}
+            disabled={!index}
+        />
+    </div>
+{/snippet}
+
+<section
+    class:parser-inspector={inspector}
+    class:agent-explorer={!inspector}
+    aria-labelledby={inspector ? undefined : 'compare-agents-title'}
+>
+    {#if !inspector}
+        <header class="agent-explorer-header">
             <div>
-                <h2>Inspect a parser</h2>
+                {#if dataset}
+                    <p class="eyebrow agent-dataset">
+                        {dataset.label} · {number(dataset.agents)} agents
+                    </p>
+                {/if}
+                <h2 id="compare-agents-title">Compare individual agents</h2>
                 <p>
-                    Find user agents whose reported values differ from this
-                    suite’s expected answers.
+                    Open an agent to see every parser’s answer next to the
+                    expected values.
                 </p>
             </div>
-            <span class="inspector-note"
-                >Missing results are tracked separately</span
-            >
-        </div>
+            {@render agentSearch()}
+        </header>
+        {#if index}
+            <div class="agreement-legend" aria-label="Agreement legend">
+                <span
+                    >Bar shows how the {number(index.parsers.length)} parsers did
+                    on each agent</span
+                >
+                {#each agreementSegments as [type, label] (type)}
+                    <span
+                        ><i class="agreement-{type}" aria-hidden="true"
+                        ></i>{label}</span
+                    >
+                {/each}
+            </div>
+        {/if}
     {:else}
-        <h2>Compare individual agents</h2>
-        <p>
-            Choose a test dataset to compare expected results and see how many
-            parsers match every stated field. Open a row for the full parser
-            results.
-        </p>
-    {/if}
-
-    <div class="controls" class:inspector-controls={inspector}>
-        {#if inspector}
+        <div class="controls inspector-controls">
             <div class="control">
                 <label for="inspect-parser">Parser</label>
                 <select
@@ -199,23 +260,18 @@
                         >{/each}
                 </select>
             </div>
-        {/if}
-        <div class="control">
-            <label for={inspector ? 'inspect-dataset' : 'dataset'}
-                >Test dataset</label
-            >
-            <select
-                id={inspector ? 'inspect-dataset' : 'dataset'}
-                value={datasetId}
-                onchange={(event) => setDataset(event.currentTarget.value)}
-            >
-                <option value="">Choose a dataset…</option>
-                {#each datasets as item}<option value={item.id}
-                        >{item.label} ({number(item.agents)})</option
-                    >{/each}
-            </select>
-        </div>
-        {#if inspector}
+            <div class="control">
+                <label for="inspect-dataset">Test dataset</label>
+                <select
+                    id="inspect-dataset"
+                    value={datasetId}
+                    onchange={(event) => setDataset(event.currentTarget.value)}
+                >
+                    {#each datasets as item}<option value={item.id}
+                            >{item.label} ({number(item.agents)})</option
+                        >{/each}
+                </select>
+            </div>
             <div class="control">
                 <label for="inspect-field">Field</label>
                 <select
@@ -230,19 +286,9 @@
                         >{/each}
                 </select>
             </div>
-        {/if}
-        <div class="control search">
-            <label for="agent-search">Find an agent</label>
-            <input
-                id="agent-search"
-                type="search"
-                placeholder="Search user-agent strings…"
-                bind:value={search}
-                oninput={() => resetPage()}
-                disabled={!index}
-            />
+            {@render agentSearch()}
         </div>
-    </div>
+    {/if}
 
     {#if inspector && dataset && dataset.id !== 'curated'}
         <p class="inspector-caveat">
@@ -250,263 +296,400 @@
             favor its own parser.
         </p>
     {/if}
-    {#if inspector}
-        <div class="inspector-statuses" aria-label="Result status">
-            {#each statusOptions as code}
-                <button
-                    type="button"
-                    class="inspect-status"
-                    class:active={status === code}
-                    class:different={code === 1}
-                    aria-pressed={status === code}
-                    onclick={() => {
-                        status = code;
-                        resetPage();
-                    }}
+    {#if inspector && verdicts && verdicts.length}
+        <div class="inspector-summary">
+            <section class="inspector-card" aria-label="Parser summary">
+                <div class="inspector-summary-heading">
+                    <div>
+                        <h2>{parserInfo.name}</h2>
+                        <p>
+                            {parser} · {parserInfo.language} · {dataset.label}
+                        </p>
+                    </div>
+                    <div class="match-rate">
+                        <strong
+                            >{percent(
+                                (100 * counts[0]) / verdicts.length
+                            )}</strong
+                        >
+                        <span
+                            >of {number(verdicts.length)} agents fully match</span
+                        >
+                    </div>
+                </div>
+                <div
+                    class="verdict-track"
+                    role="img"
+                    aria-label={statuses
+                        .map(
+                            (label, code) =>
+                                number(counts[code]) + ' ' + label.toLowerCase()
+                        )
+                        .join(', ')}
                 >
-                    <span>{statuses[code] || 'All agents'}</span>
-                    <strong
-                        >{number(
-                            code < 0 ? verdicts?.length || 0 : counts[code]
-                        )}</strong
+                    {#each counts as count, code}
+                        {#if count}<span
+                                data-verdict={code}
+                                style:width={(100 * count) / verdicts.length +
+                                    '%'}
+                            ></span>{/if}
+                    {/each}
+                </div>
+                <div
+                    class="inspector-statuses"
+                    role="group"
+                    aria-label="Filter by result"
+                >
+                    {#each statusOptions as code}
+                        <button
+                            type="button"
+                            class="inspect-status"
+                            data-verdict={code}
+                            aria-pressed={status === code}
+                            onclick={() => {
+                                status = code;
+                                resetPage();
+                            }}
+                        >
+                            <span class="verdict-swatch" aria-hidden="true"
+                            ></span>
+                            <span>{statuses[code] || 'All agents'}</span>
+                            <strong
+                                >{number(
+                                    code < 0 ? verdicts.length : counts[code]
+                                )}</strong
+                            >
+                        </button>
+                    {/each}
+                </div>
+            </section>
+            <section
+                class="inspector-card field-summary"
+                aria-labelledby="field-summary-title"
+            >
+                <h3 id="field-summary-title">Where it misses</h3>
+                <p class="field-legend">
+                    <span class="field-wrong">Wrong value</span><span
+                        class="field-missing">Not reported</span
                     >
-                </button>
-            {/each}
+                </p>
+                {#each fieldStats as item (item.name)}
+                    <button
+                        type="button"
+                        class="field-stat"
+                        aria-pressed={field === item.name}
+                        onclick={() => pickField(item.name)}
+                    >
+                        <span>{item.name}</span>
+                        <span class="field-track" aria-hidden="true">
+                            <span
+                                class="field-wrong"
+                                style:width={(100 * item.wrong) /
+                                    verdicts.length +
+                                    '%'}
+                            ></span>
+                            <span
+                                class="field-missing"
+                                style:width={(100 * item.missing) /
+                                    verdicts.length +
+                                    '%'}
+                            ></span>
+                        </span>
+                        <small
+                            >{item.wrong || item.missing
+                                ? [
+                                      item.wrong
+                                          ? number(item.wrong) + ' wrong'
+                                          : '',
+                                      item.missing
+                                          ? number(item.missing) + ' missing'
+                                          : '',
+                                  ]
+                                      .filter(Boolean)
+                                      .join(' · ')
+                                : 'None'}</small
+                        >
+                    </button>
+                {/each}
+            </section>
         </div>
     {/if}
 
-    <p class="agent-status" aria-live="polite">
-        {#if !dataset}Select a dataset to browse its agents.
-        {:else if indexError || verdictError}{indexError || verdictError}
-        {:else if !index}Loading agent index…
-        {:else if inspector && !verdicts}Loading parser results…
-        {:else}{number(matches.length)} matching agent{matches.length === 1
-                ? ''
-                : 's'} of {number(index.agents.length)}
+    <section class="matching-agents" aria-label="Matching agents">
+        {#if inspector || !index || indexError || !matches.length}
+            <p class="agent-status" aria-live="polite">
+                {#if !dataset}Select a dataset to browse its agents.
+                {:else if indexError || verdictError}{indexError ||
+                        verdictError}
+                {:else if !index}Loading agent index…
+                {:else if inspector && !verdicts}Loading parser results…
+                {:else if !inspector && !matches.length}No agents match this
+                    search.
+                {:else}{number(matches.length)} matching agent{matches.length ===
+                    1
+                        ? ''
+                        : 's'} of {number(index.agents.length)}
+                {/if}
+                {#if inspector && verdicts}<small
+                        >Missing fields are counted separately from wrong values</small
+                    >{/if}
+            </p>
         {/if}
-    </p>
 
-    {#if index && (!inspector || verdicts)}
-        <div class="agent-list">
-            <div class="agent-list-scroll">
-                <table class={inspector ? 'inspect-table' : 'agent-list-table'}>
-                    <thead>
-                        <tr>
-                            <th>User agent</th>
-                            {#if inspector}<th>Result</th><th
-                                    >Expected → parsed</th
-                                >
-                            {:else}<th>Expected browser</th><th
-                                    >Expected platform</th
-                                ><th>Expected device</th><th>Agreement</th>{/if}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {#each visible as position (position)}
-                            <tr
-                                class="agent-summary-row"
-                                class:selected={selected === position}
-                                class:inspect-row={inspector}
-                            >
-                                <td class="agent-ua-cell">
-                                    <button
-                                        type="button"
-                                        aria-expanded={selected === position}
-                                        onclick={() => {
-                                            selected =
-                                                selected === position
-                                                    ? null
-                                                    : position;
-                                        }}
+        {#if index && (!inspector || verdicts) && (inspector || visible.length)}
+            <div class="agent-list">
+                <div class="agent-list-scroll">
+                    <table
+                        class={inspector ? 'inspect-table' : 'agent-list-table'}
+                        aria-label={inspector
+                            ? undefined
+                            : 'Agents in ' + dataset.label}
+                    >
+                        <thead>
+                            <tr>
+                                <th>User agent</th>
+                                {#if inspector}<th>Result</th><th
+                                        >Field summary</th
                                     >
+                                {:else}<th>Expected browser</th><th
+                                        >Expected platform</th
+                                    ><th>Expected device</th><th>Agreement</th>
+                                {/if}
+                                <th class="agent-expand-cell"
+                                    ><span class="agent-sr-only"
+                                        >Parser results</span
+                                    ></th
+                                >
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {#each visible as position (position)}
+                                <tr
+                                    class="agent-summary-row"
+                                    class:selected={selected === position}
+                                    class:inspect-row={inspector}
+                                >
+                                    <td class="agent-ua-cell">
                                         <span class="agent-ua-text"
                                             >{index.agents[position]}</span
-                                        ><span
-                                            class="agent-chevron"
-                                            aria-hidden="true">▾</span
                                         >
-                                    </button>
-                                </td>
-                                {#if inspector}
-                                    {@const [code, wrong, missing] =
-                                        verdicts[position]}
-                                    <td
-                                        ><span
-                                            class="inspect-result inspect-result-{code}"
-                                            >{statuses[code]}</span
-                                        ></td
-                                    >
-                                    <td>
-                                        {#if code === 0}<span
-                                                class="inspect-correct"
-                                                >All expected fields match</span
-                                            >
-                                        {:else if code === 4}<span class="sub"
-                                                >No expected fields to compare</span
-                                            >
-                                        {:else if code === 3}<span class="sub"
-                                                >No expected fields reported</span
-                                            >
-                                        {:else}
-                                            {#if wrong}
-                                                {#await resources.record(dataset, index, position)}
-                                                    <span class="sub"
-                                                        >Loading values…</span
-                                                    >
-                                                {:then record}
-                                                    {#each fieldList(wrong, index.fields) as path}
-                                                        <span
-                                                            class="inspect-diff"
-                                                            ><strong
-                                                                >{path}</strong
-                                                            ><span
-                                                                >{fieldValue(
-                                                                    record.expected,
-                                                                    path
-                                                                )}
-                                                                <b
-                                                                    aria-label="became"
-                                                                    >→</b
-                                                                >
-                                                                {fieldValue(
-                                                                    record
-                                                                        .parsers[
-                                                                        parser
-                                                                    ],
-                                                                    path
-                                                                )}</span
-                                                            ></span
-                                                        >
-                                                    {/each}
-                                                {:catch error}
-                                                    <span class="sub"
-                                                        >Could not load result: {error.message}</span
-                                                    >
-                                                {/await}
-                                            {/if}
-                                            {#each fieldList(missing, index.fields) as path}<span
-                                                    class="inspect-missing"
-                                                    >{path} not reported</span
-                                                >{/each}
-                                        {/if}
                                     </td>
-                                {:else}
-                                    {@const expected = unpackFields(
-                                        index.rows[position][0],
-                                        index.fields
-                                    )}
-                                    {@const agreement = index.rows[position][1]}
-                                    {#each sections as section}
-                                        {@const name = expectedName(
-                                            expected?.[section]
-                                        )}
+                                    {#if inspector}
+                                        {@const [code, wrong, missing] =
+                                            verdicts[position]}
+                                        <td
+                                            ><span
+                                                class="inspect-result inspect-result-{code}"
+                                                >{statuses[code]}</span
+                                            ></td
+                                        >
                                         <td>
-                                            {#if name}<strong>{name}</strong
-                                                >{#if expected[section].version}<span
-                                                        class="sub"
-                                                        >{expected[section]
-                                                            .version}</span
+                                            <div class="inspect-field-summary">
+                                                {#if wrong}<strong
+                                                        >{countFields(
+                                                            wrong,
+                                                            index.fields
+                                                        )} different</strong
                                                     >{/if}
-                                            {:else}<span class="sub">—</span
+                                                {#if missing}<span
+                                                        >{countFields(
+                                                            missing,
+                                                            index.fields
+                                                        )} missing</span
+                                                    >{/if}
+                                                {#if !wrong && !missing}
+                                                    <span
+                                                        >{code === 4
+                                                            ? 'No expected fields'
+                                                            : '—'}</span
+                                                    >
+                                                {/if}
+                                            </div>
+                                        </td>
+                                    {:else}
+                                        {@const expected = unpackFields(
+                                            index.rows[position][0],
+                                            index.fields
+                                        )}
+                                        {@const agreement =
+                                            index.rows[position][1]}
+                                        {#each sections as section}
+                                            {@const name = expectedName(
+                                                expected?.[section]
+                                            )}
+                                            {@const info =
+                                                section === 'device' &&
+                                                expected.device.name
+                                                    ? [
+                                                          expected.device.brand,
+                                                          expected.device.type,
+                                                      ]
+                                                          .filter(Boolean)
+                                                          .join(' · ')
+                                                    : expected?.[section]
+                                                          ?.version}
+                                            <td>
+                                                {#if name}<strong>{name}</strong
+                                                    >{#if info}<span class="sub"
+                                                            >{info}</span
+                                                        >{/if}
+                                                {:else}<span class="sub">—</span
+                                                    >{/if}
+                                            </td>
+                                        {/each}
+                                        <td class="agreement-cell">
+                                            {#if agreement}
+                                                {@const [
+                                                    exact,
+                                                    different,
+                                                    partial,
+                                                    absent,
+                                                ] = agreement}
+                                                <div class="agreement-summary">
+                                                    <strong
+                                                        >{exact} exact</strong
+                                                    >
+                                                    {#if different}<span
+                                                            class="agreement-different-label"
+                                                            >{different} differ</span
+                                                        >{/if}
+                                                </div>
+                                                <span
+                                                    class="agreement-track"
+                                                    aria-hidden="true"
+                                                >
+                                                    {#each agreementSegments as [type, , offset] (type)}
+                                                        {#if agreement[offset]}
+                                                            <span
+                                                                class="agreement-{type}"
+                                                                style:flex-grow={agreement[
+                                                                    offset
+                                                                ]}
+                                                            ></span>
+                                                        {/if}
+                                                    {/each}
+                                                </span>
+                                                <span class="sub"
+                                                    >{partial} partial · {absent}
+                                                    no data</span
+                                                >
+                                            {:else}<span class="sub"
+                                                    >No expected fields</span
                                                 >{/if}
                                         </td>
-                                    {/each}
-                                    <td class="agreement-cell">
-                                        {#if agreement}
-                                            {@const [
-                                                exact,
-                                                different,
-                                                partial,
-                                                absent,
-                                            ] = agreement}
-                                            <strong>{exact} exact</strong
-                                            >{#if different}<span
-                                                    class="agreement-different-label"
-                                                    >{different} differ</span
-                                                >{/if}
-                                            <span
-                                                class="agreement-track"
+                                    {/if}
+                                    <td class="agent-expand-cell">
+                                        <button
+                                            type="button"
+                                            class="agent-expand"
+                                            aria-expanded={selected ===
+                                                position}
+                                            aria-label={(selected === position
+                                                ? 'Hide'
+                                                : 'Show') +
+                                                ' parser results for ' +
+                                                index.agents[position]}
+                                            onclick={() => {
+                                                selected =
+                                                    selected === position
+                                                        ? null
+                                                        : position;
+                                            }}
+                                        >
+                                            <svg
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
                                                 aria-hidden="true"
                                             >
-                                                <span
-                                                    class="agreement-exact"
-                                                    style="width:{(100 *
-                                                        exact) /
-                                                        index.parsers.length}%"
-                                                ></span>
-                                                <span
-                                                    class="agreement-partial"
-                                                    style="width:{(100 *
-                                                        partial) /
-                                                        index.parsers.length}%"
-                                                ></span>
-                                                <span
-                                                    class="agreement-different"
-                                                    style="width:{(100 *
-                                                        different) /
-                                                        index.parsers.length}%"
-                                                ></span>
-                                            </span>
-                                            <span class="sub"
-                                                >{partial} partial · {absent} no data</span
-                                            >
-                                        {:else}<span class="sub"
-                                                >No expected fields</span
-                                            >{/if}
+                                                <path d="m6 9 6 6 6-6" />
+                                            </svg>
+                                        </button>
                                     </td>
+                                </tr>
+                                {#if selected === position}
+                                    <tr class="agent-detail-row"
+                                        ><td colspan={inspector ? 4 : 6}>
+                                            {#await resources.record(dataset, index, position)}
+                                                <p
+                                                    class="agent-result"
+                                                    aria-live="polite"
+                                                >
+                                                    Loading parser results…
+                                                </p>
+                                            {:then record}
+                                                <AgentResult
+                                                    {data}
+                                                    {record}
+                                                    parser={inspector
+                                                        ? parser
+                                                        : ''}
+                                                />
+                                            {:catch error}
+                                                <p
+                                                    class="agent-result"
+                                                    aria-live="polite"
+                                                >
+                                                    Could not load parser
+                                                    results: {error.message}
+                                                </p>
+                                            {/await}
+                                        </td></tr
+                                    >
                                 {/if}
-                            </tr>
-                            {#if selected === position}
-                                <tr class="agent-detail-row"
-                                    ><td colspan={inspector ? 3 : 5}>
-                                        {#await resources.record(dataset, index, position)}
-                                            <p
-                                                class="agent-result"
-                                                aria-live="polite"
-                                            >
-                                                Loading parser results…
-                                            </p>
-                                        {:then record}
-                                            <AgentResult
-                                                {data}
-                                                {record}
-                                                parser={inspector ? parser : ''}
-                                            />
-                                        {:catch error}
-                                            <p
-                                                class="agent-result"
-                                                aria-live="polite"
-                                            >
-                                                Could not load parser results: {error.message}
-                                            </p>
-                                        {/await}
-                                    </td></tr
-                                >
-                            {/if}
-                        {/each}
-                    </tbody>
-                </table>
+                            {/each}
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    {/if}
+        {/if}
 
-    <div class="agent-pagination">
-        <button
-            type="button"
-            disabled={page === 0}
-            onclick={() => resetPage(page - 1)}>Previous</button
-        >
-        <span
-            >{matches.length
-                ? `Page ${page + 1} of ${pages}`
-                : index && (!inspector || verdicts)
-                  ? 'No matching agents'
-                  : ''}</span
-        >
-        <button
-            type="button"
-            disabled={page >= pages - 1}
-            onclick={() => resetPage(page + 1)}>Next</button
-        >
-    </div>
+        {#if inspector}
+            <div class="agent-pagination">
+                <button
+                    type="button"
+                    disabled={page === 0}
+                    onclick={() => resetPage(page - 1)}>Previous</button
+                >
+                <span
+                    >{matches.length
+                        ? `Page ${page + 1} of ${pages}`
+                        : index && (!inspector || verdicts)
+                          ? 'No matching agents'
+                          : ''}</span
+                >
+                <button
+                    type="button"
+                    disabled={page >= pages - 1}
+                    onclick={() => resetPage(page + 1)}>Next</button
+                >
+            </div>
+        {:else if matches.length}
+            <div class="agent-pagination explorer-pagination">
+                <span aria-live="polite">
+                    Showing {number(page * pageSize + 1)}–{number(
+                        page * pageSize + visible.length
+                    )} of {number(matches.length)}
+                    {search.trim() ? 'matching agents' : 'agents'}
+                </span>
+                <div>
+                    <button
+                        type="button"
+                        disabled={page === 0}
+                        onclick={() => resetPage(page - 1)}>Previous</button
+                    >
+                    <button
+                        type="button"
+                        disabled={page >= pages - 1}
+                        onclick={() => resetPage(page + 1)}>Next</button
+                    >
+                </div>
+            </div>
+        {/if}
+    </section>
 </section>

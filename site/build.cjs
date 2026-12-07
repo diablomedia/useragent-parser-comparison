@@ -1,5 +1,5 @@
 const { createHash } = require('node:crypto');
-const { readFile, writeFile } = require('node:fs/promises');
+const { cp, readFile, writeFile } = require('node:fs/promises');
 const { join, resolve } = require('node:path');
 const { build } = require('esbuild');
 const { compile } = require('svelte/compiler');
@@ -72,6 +72,7 @@ async function main(output) {
         writeFile(join(output, stylesheet), css),
         writeFile(join(output, bundleName), client),
         writeFile(join(output, 'index.html'), page),
+        cp(join(site, 'assets'), join(output, 'assets'), { recursive: true }),
     ]);
 }
 

@@ -46,8 +46,7 @@ export function metadata(data, id, historicalLanguage) {
     const meta = data.metadata[id] || {};
     return {
         name: meta.name || id,
-        language: historicalLanguage || meta.language || 'Unknown',
-        latest: meta.latest === true
+        language: historicalLanguage || meta.language || 'Unknown'
     };
 }
 
@@ -66,14 +65,16 @@ export function delta(current, old, lowerIsBetter = false, suffix = ' pp') {
     };
 }
 
+export function accuracyReport(run, dataset = 'curated') {
+    return (
+        run?.accuracy?.datasets?.[dataset] ||
+        (dataset === 'curated' ? run?.accuracy : undefined)
+    );
+}
+
 export function hasComparableAccuracy(selected, datasetId) {
-    const dataset = datasetId || 'curated';
-    const current =
-        selected.run.accuracy.datasets?.[dataset] ||
-        (dataset === 'curated' ? selected.run.accuracy : null);
-    const previous =
-        selected.previous?.accuracy?.datasets?.[dataset] ||
-        (dataset === 'curated' ? selected.previous?.accuracy : null);
+    const current = accuracyReport(selected.run, datasetId);
+    const previous = accuracyReport(selected.previous, datasetId);
     return (
         current && previous && current.suite_sha256 === previous.suite_sha256
     );
@@ -96,7 +97,6 @@ export function rows(data, selected, view, datasetId) {
             id: item.parser,
             name: metadata(data, item.parser, item.language).name,
             language: item.language,
-            latest: false,
             version: item.version,
             browser: accuracy(item.browser),
             platform: accuracy(item.platform),
@@ -112,7 +112,6 @@ export function rows(data, selected, view, datasetId) {
             id: item.parser,
             name: metadata(data, item.parser, item.language).name,
             language: item.language,
-            latest: false,
             init: item.init_seconds,
             parse: item.parse_seconds,
             extra: item.extra_seconds,
@@ -121,12 +120,11 @@ export function rows(data, selected, view, datasetId) {
     const isAccuracy = view !== 'benchmark';
     const dataset = datasetId || 'curated';
     const source = isAccuracy
-        ? selected.run.accuracy.datasets?.[dataset]?.parsers ||
-          selected.run.accuracy.parsers
-        : selected.run.benchmark.parsers;
+        ? accuracyReport(selected.run, dataset)?.parsers
+        : selected.run.benchmark?.parsers;
+    if (!source) return [];
     const previous = isAccuracy
-        ? selected.previous?.accuracy?.datasets?.[dataset]?.parsers ||
-          (dataset === 'curated' ? selected.previous?.accuracy?.parsers : null)
+        ? accuracyReport(selected.previous, dataset)?.parsers
         : selected.previous?.benchmark?.parsers;
     const comparable = isAccuracy
         ? hasComparableAccuracy(selected, datasetId)
