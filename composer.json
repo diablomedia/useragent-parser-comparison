@@ -22,7 +22,7 @@
         "maglnet/composer-require-checker": "^4.0",
         "phpstan/phpstan": "^2.2",
         "thecodingmachine/phpstan-safe-rule": "^1.4",
-        "vimeo/psalm": "^6.12"
+        "vimeo/psalm": "^7.24"
     },
     "scripts": {
         "phpstan": "phpstan analyse -c phpstan.neon --memory-limit=768M --no-progress",
