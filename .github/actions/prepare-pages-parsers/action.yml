@@ -1,0 +1,35 @@
+name: Prepare Pages parsers
+description: Install the parser adapters used for published accuracy and benchmarks
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        extensions: mbstring, dom, simplexml
+        coverage: none
+        tools: composer:v2
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: parsers/ua-parser-go-0/go.mod
+    - name: Prepare native build tools
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal
+        rustup default stable
+        sudo apt-get update
+        sudo apt-get install -y cmake libre2-dev libyaml-cpp-dev
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Prepare adapters
+      shell: bash
+      run: |
+        ./bin/prepare
+        for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 woothee-js-1; do
+          npm ci --prefix "parsers/$parser" --no-audit --no-fund
+        done

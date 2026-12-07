@@ -18,7 +18,7 @@ The accuracy view lets you choose the full curated set, Browscap issue fixtures,
 
 The benchmark uses `files/top-1000-202611.txt` and measures three fresh processes per adapter. The site reports median wall time, CPU time, peak resident memory, adapter initialization and parse time, residual extra time, parser-reported memory, and derived parse time per agent. Accuracy and coverage changes are displayed only when the known-answer set is unchanged. Performance changes are displayed only when the input file and iteration count match; GitHub runner hardware can vary, so those changes are directional. The generated site and run snapshots are kept on the `pages-data` branch. The 2018 tables previously in this README are preserved in `site/historical.json`.
 
-The [Pages publishing workflow](.github/workflows/pages.yml) deploys from GitHub Actions. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
+The [Pages publishing workflow](.github/workflows/pages.yml) runs each accuracy suite on a separate GitHub Actions runner. The benchmark runs alongside them on its own runner. The site build waits for all results before deploying. In repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
 
 ## Windows 10 system requirements
 

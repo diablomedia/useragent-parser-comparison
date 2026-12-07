@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_pages import agreement_summary, build, parser_verdict, snapshot
+from merge_pages_accuracy import merge
 
 
 class PagesBuildTest(unittest.TestCase):
@@ -69,6 +70,34 @@ class PagesBuildTest(unittest.TestCase):
         self.benchmark.write_text(json.dumps({'parsers': {}}))
         with self.assertRaisesRegex(ValueError, 'parser sets differ'):
             snapshot(self.summary, self.benchmark, 'c' * 40, self.expected)
+
+    def test_accuracy_artifacts_feed_the_site_builder(self):
+        artifacts = self.root / 'artifacts'
+        source_report = json.loads(self.summary.read_text())
+        for suite in ('curated', 'matomo'):
+            shard = artifacts / f'accuracy-{suite}'
+            expected_dir = shard / 'expected/normalized'
+            results_dir = shard / 'results/parser-1/normalized'
+            expected_dir.mkdir(parents=True)
+            results_dir.mkdir(parents=True)
+            (expected_dir / f'{suite}.json').write_bytes(
+                (self.root / 'expected/normalized/curated.json').read_bytes())
+            (results_dir / f'{suite}.json').write_bytes(
+                (self.root / 'results/parser-1/normalized/curated.json').read_bytes())
+            (shard / 'summary.json').write_text(json.dumps({
+                'schema_version': 1, 'suites': {suite: source_report['suites']['curated']},
+            }))
+
+        merged = self.root / 'merged'
+        with self.assertRaisesRegex(ValueError, 'Expected 3 accuracy artifacts, found 2'):
+            merge(artifacts, merged, {'parser-1'}, 3)
+        self.assertFalse(merged.exists())
+        merge(artifacts, merged, {'parser-1'}, 2)
+        output = self.root / 'merged-site'
+        build(merged / 'summary.json', self.benchmark, self.expected, self.root / 'none', output, 'a' * 40)
+        report = json.loads((output / 'data.json').read_text())
+        self.assertEqual([dataset['id'] for dataset in report['datasets']], ['curated', 'matomo'])
+        self.assertTrue((output / 'datasets/matomo/verdicts/parser-1.json').is_file())
 
     def test_agreement_separates_differences_from_missing_data(self):
         expected = {'browser': {'name': 'chrome', 'version': '1'},

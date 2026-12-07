@@ -6,25 +6,28 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: parser-comparison-pages
   cancel-in-progress: false
 
 jobs:
-  publish:
+  accuracy:
+    name: Accuracy (${{ matrix.suite }})
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 60
+    outputs:
+      suite-count: ${{ matrix.suite == 'curated' && strategy.job-total || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [curated, browscap, donatj, endorphin-3, endorphin-4, matomo, sinergi, ua-parser, uaparserjs, whichbrowser, woothee, zsxsoft]
     steps:
       - uses: actions/checkout@v4
       - name: Check out pinned Browscap accuracy fixtures
+        if: matrix.suite == 'browscap'
         uses: actions/checkout@v4
         with:
           repository: diablomedia/browscap
@@ -32,53 +35,93 @@ jobs:
           path: browscap-fixtures
           persist-credentials: false
       - name: Check out pinned UA Parser accuracy fixtures
+        if: matrix.suite == 'ua-parser'
         uses: actions/checkout@v4
         with:
           repository: ua-parser/uap-core
           ref: 286809e09706ea891b9434ed875574d65e0ff6b7
           path: uap-core-fixtures
           persist-credentials: false
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: mbstring, dom, simplexml
-          coverage: none
-          tools: composer:v2
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: parsers/ua-parser-go-0/go.mod
-      - name: Prepare native build tools
+      - uses: ./.github/actions/prepare-pages-parsers
+      - name: Prepare suite dependencies
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
-          sudo apt-get update
-          sudo apt-get install -y cmake libre2-dev libyaml-cpp-dev
+          case "$SUITE" in
+            curated|browscap) exit 0 ;;
+            matomo|sinergi) preference=(--prefer-source) ;;
+            *) preference=() ;;
+          esac
+          composer install --working-dir="tests/$SUITE" "${preference[@]}" --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
+          if [[ "$SUITE" == uaparserjs ]]; then
+            npm ci --prefix tests/uaparserjs --no-audit --no-fund
+          fi
+      - name: Compare accuracy
+        env:
+          SUITE: ${{ matrix.suite }}
+          BROWSCAP_BUILDER_CHECKOUT: ${{ github.workspace }}/browscap-fixtures
+          UAP_CORE_FIXTURES: ${{ github.workspace }}/uap-core-fixtures
+        run: php bin/console compare --suites="$SUITE" --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
+      - name: Upload suite results
+        uses: actions/upload-artifact@v4
+        with:
+          name: accuracy-${{ matrix.suite }}
+          path: |
+            data/test-runs/pages-current/summary.json
+            data/test-runs/pages-current/expected/normalized/*.json
+            data/test-runs/pages-current/results/*/normalized/*.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  benchmark:
+    name: Measure performance
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare-pages-parsers
+      - name: Measure wall time, CPU, and memory
+        run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: ${{ runner.temp }}/benchmark.json
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: [accuracy, benchmark]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Prepare adapters and test suites
-        run: |
-          ./bin/prepare
-          for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 woothee-js-1; do
-            npm ci --prefix "parsers/$parser" --no-audit --no-fund
-          done
-          for suite in donatj endorphin-3 endorphin-4 ua-parser uaparserjs whichbrowser woothee zsxsoft; do
-            composer install --working-dir="tests/$suite" --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
-          done
-          for suite in matomo sinergi; do
-            composer install --working-dir="tests/$suite" --prefer-source --no-interaction --no-progress --no-plugins --ignore-platform-req=php --ignore-platform-req=composer-plugin-api
-          done
-          npm ci --prefix tests/uaparserjs --no-audit --no-fund
-      - name: Compare accuracy
+      - name: Download accuracy results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: accuracy-*
+          path: ${{ runner.temp }}/accuracy
+      - name: Download performance results
+        uses: actions/download-artifact@v4
+        with:
+          name: benchmark
+          path: ${{ runner.temp }}
+      - name: Assemble accuracy results
         env:
-          BROWSCAP_BUILDER_CHECKOUT: ${{ github.workspace }}/browscap-fixtures
-          UAP_CORE_FIXTURES: ${{ github.workspace }}/uap-core-fixtures
-        run: php bin/console compare --suites=curated,browscap,donatj,endorphin-3,endorphin-4,matomo,sinergi,ua-parser,uaparserjs,whichbrowser,woothee,zsxsoft --parsers="$(python3 scripts/latest_parsers.py)" --run=pages-current --summary-only --no-interaction
-      - name: Measure wall time, CPU, and memory
-        run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
+          SUITE_COUNT: ${{ needs.accuracy.outputs.suite-count }}
+        run: python3 scripts/merge_pages_accuracy.py "$RUNNER_TEMP/accuracy" data/test-runs/pages-current --suite-count "$SUITE_COUNT"
       - name: Load previous run history
         run: |
           if git ls-remote --exit-code --heads origin pages-data >/dev/null; then
