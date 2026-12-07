@@ -44,7 +44,8 @@ jobs:
           ref: 286809e09706ea891b9434ed875574d65e0ff6b7
           path: uap-core-fixtures
           persist-credentials: false
-      - uses: $/.github/actions/prepare-pages-parsers
+      # Load the action from the checkout because the runner fails to resolve $/ here.
+      - uses: ./.github/actions/prepare-pages-parsers # zizmor: ignore[self-repository]
       - name: Prepare suite dependencies
         env:
           SUITE: ${{ matrix.suite }}
@@ -85,7 +86,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: $/.github/actions/prepare-pages-parsers
+      # Load the action from the checkout because the runner fails to resolve $/ here.
+      - uses: ./.github/actions/prepare-pages-parsers # zizmor: ignore[self-repository]
       - name: Measure wall time, CPU, and memory
         run: python3 scripts/collect_benchmarks.py --file files/top-1000-202611.txt --output "$RUNNER_TEMP/benchmark.json" --iterations=3 --timeout=900
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
