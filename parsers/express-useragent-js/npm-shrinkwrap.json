@@ -1,13 +1,24 @@
 {
   "name": "express-useragent-js-0",
   "version": "1.0.0",
-  "lockfileVersion": 1,
+  "lockfileVersion": 3,
   "requires": true,
-  "dependencies": {
-    "express-useragent": {
-      "version": "1.0.13",
-      "resolved": "https://registry.npmjs.org/express-useragent/-/express-useragent-1.0.13.tgz",
-      "integrity": "sha512-3RGcGuXbyr/t62yyu3CRLFS9Fc30tWiVd6TQ1/C7mdQU4Yv7UPfSvtAkYfqoaH2FMkQvrXD7V/FtpFhy6MfUcg=="
+  "packages": {
+    "": {
+      "version": "1.0.0",
+      "license": "ISC",
+      "dependencies": {
+        "express-useragent": "^2.2.3"
+      }
+    },
+    "node_modules/express-useragent": {
+      "version": "2.2.3",
+      "resolved": "https://registry.npmjs.org/express-useragent/-/express-useragent-2.2.3.tgz",
+      "integrity": "sha512-aFj6prpD69I5pmGIXt5rsSEP5RrFubgVMMsN4fz/rnpE2hMOiMaa3CBLLhGO4t8jLU/uWohInOmZe1drrOyoAw==",
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
+      }
     }
   }
 }
