@@ -878,6 +878,7 @@ return [
             'windows6.0'                  => 'windowsnt60',
             'windows6.0.1'                => 'windowsnt60',
             'windows6.1'                  => 'windowsnt61',
+            'windows6.1.0'                => 'windowsnt61',
             'windows6.2'                  => 'windowsnt62',
             'windows6.2wow64'             => 'windowsnt62',
             'windows6.3'                  => 'windowsnt63',
