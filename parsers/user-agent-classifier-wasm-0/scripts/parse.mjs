@@ -1,6 +1,7 @@
 import { createReadStream, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { init } from "user-agent-classifier-wasm";
+import pkg from "user-agent-classifier-wasm/package.json" with { type: "json" };
 
 function secondsSince(start) {
 	const elapsed = process.hrtime(start);
@@ -8,17 +9,15 @@ function secondsSince(start) {
 }
 
 const initStart = process.hrtime();
-const wasmPath = new URL(
-	import.meta.resolve("user-agent-classifier-wasm/wasm_pkg.wasm"),
+const parse = await init(
+	readFileSync(
+		new URL(import.meta.resolve("user-agent-classifier-wasm/wasm_pkg.wasm")),
+	),
 );
-const parse = await init(readFileSync(wasmPath));
 // Trigger a parse to warm up
 parse("Test String");
 const initTime = secondsSince(initStart);
 
-const pkg = JSON.parse(
-	readFileSync(new URL("../package.json", wasmPath), "utf8"),
-);
 const version = pkg.version;
 
 let benchmark = false;
