@@ -261,6 +261,7 @@ return [
             'microsoftword'                       => 'word',
             'minefield'                           => 'firefox',
             'mj12botbot'                          => 'mj12bot',
+            'mms'                                 => 'operaneon',
             'mobileexplorer'                      => 'iemobile',
             'mobileinternetexplorer'              => 'iemobile',
             'mobileiron'                          => 'iron',
