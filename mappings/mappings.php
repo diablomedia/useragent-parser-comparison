@@ -446,6 +446,7 @@ return [
             'windowsrssplatorm'                   => 'windowsrssplatform',
             'windowsrssreader'                    => 'windowsrssplatform',
             'wire'                                => 'wireapp',
+            'wkwebview'                           => 'mobilesafariuiwebview',
             'wmplayer'                            => 'windowsmediaplayer',
             'woobot'                              => 'woorank',
             'wordpresscom'                        => 'wordpress',
