@@ -30,6 +30,6 @@ runs:
       shell: bash
       run: |
         ./bin/prepare
-        for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 user-agent-classifier-wasm-0 woothee-js-1; do
+        for parser in bowser-js-2 detect-browser-js-4 device-detector-js-1 user-agent-classifier-js-0 user-agent-classifier-wasm-0 woothee-js-1; do
           npm ci --prefix "parsers/$parser" --no-audit --no-fund
         done
