@@ -94,6 +94,7 @@ return [
             'crios'                               => 'chrome',
             'crosswalk'                           => 'crosswalkapp',
             'curlphp'                             => 'curl',
+            'ddg'                                 => 'duckduckgobrowser',
             'debianapthttp'                       => 'apthttptransport',
             'defaultbrowser'                      => null, // browscap
             'digg'                                => 'diggbot',
