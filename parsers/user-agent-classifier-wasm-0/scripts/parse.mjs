@@ -69,7 +69,13 @@ lineReader.on("line", (line) => {
 			device: {
 				name: null,
 				brand: null,
-				type: r.is_bot ? "bot" : null,
+				type: r.is_bot
+					? "bot"
+					: r.platform?.name === "iPad"
+						? "tablet"
+						: r.is_mobile
+							? "mobile"
+							: null,
 				ismobile: r.is_mobile,
 			},
 		},
