@@ -74,7 +74,7 @@ lineReader.on("line", (line) => {
 					: r.platform?.name === "iPad"
 						? "tablet"
 						: r.is_mobile
-							? "mobile"
+							? "phone"
 							: null,
 				ismobile: r.is_mobile,
 			},
