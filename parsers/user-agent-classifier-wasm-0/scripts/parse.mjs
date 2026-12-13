@@ -41,10 +41,6 @@ const output = {
 	version: version,
 };
 
-function formatVersion(ver) {
-	return ver ? ver.join(".") : null;
-}
-
 lineReader.on("line", (line) => {
 	if (line === "") {
 		return;
@@ -64,12 +60,12 @@ lineReader.on("line", (line) => {
 		useragent: line,
 		parsed: {
 			browser: {
-				name: r.browser ? r.browser.name : null,
-				version: r.browser ? formatVersion(r.browser.version) : null,
+				name: r.browser?.name ?? null,
+				version: r.browser?.version?.join(".") ?? null,
 			},
 			platform: {
-				name: r.platform ? r.platform.name : null,
-				version: r.platform ? formatVersion(r.platform.version) : null,
+				name: r.platform?.name ?? null,
+				version: r.platform?.version?.join(".") ?? null,
 			},
 			device: {
 				name: null,
