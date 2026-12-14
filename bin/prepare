@@ -15,6 +15,7 @@ composer install --no-interaction
 "$comparison_dir/parsers/ua-parser-go-0/prepare.sh"
 "$comparison_dir/parsers/ua-parser-rust-0/prepare.sh"
 "$comparison_dir/parsers/ua-parser-cpp-1/prepare.sh"
+"$comparison_dir/parsers/user-agent-classifier-rust-0/prepare.sh"
 "$comparison_dir/tests/curated/prepare.sh"
 
 echo "Current parser set and curated test suite are ready."

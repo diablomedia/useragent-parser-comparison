@@ -1,0 +1,12 @@
+{
+  "name": "user-agent-classifier-js-0",
+  "version": "1.0.0",
+  "description": "user-agent-classifier",
+  "type": "module",
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "user-agent-classifier": "^0.1.24"
+  }
+}
