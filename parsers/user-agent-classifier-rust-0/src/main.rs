@@ -96,7 +96,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "parse_time": parse_time,
             "init_time": init_time,
             "memory_used": memory_used(),
-            "version": "0.1.22",
+            "version": "0.1.24",
         }),
     )?;
     Ok(())

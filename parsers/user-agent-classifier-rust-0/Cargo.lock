@@ -109,9 +109,9 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 
 [[package]]
 name = "user-agent-classifier"
-version = "0.1.22"
+version = "0.1.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38cdc6f6bc8cdbf15fb444e77bd5cf8a2347d5f698c7b9086cf786ceccc7a432"
+checksum = "741228281137c958c1f4c8f7d090dadb3fcdc427defbaa0a9bedefb67e617d0b"
 dependencies = [
  "serde",
 ]
